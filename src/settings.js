@@ -755,7 +755,7 @@ export function initSettings({ onUpdate }) {
     const updateServiceChangesLink = () => {
         if (!serviceChangesLink) return;
         const city = localStorage.getItem('lastViewedCity') || 'tbilisi';
-        const url = new URL(`${getVisibleBasePath()}data-history/`, location.origin);
+        const url = new URL(`${getVisibleBasePath()}data-history/index.html`, location.origin);
         if (['tbilisi', 'rustavi', 'kutaisi', 'batumi'].includes(city)) url.searchParams.set('city', city);
         serviceChangesLink.href = url.href;
     };

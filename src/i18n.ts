@@ -162,6 +162,8 @@ const STRINGS: Record<AppLanguage, StringTable> = {
         showMore: 'Show more...',
         recentCards: 'RECENT CARDS',
         searchEmptyState: 'Type to search for stops, routes, or addresses',
+        routesSection: 'Routes',
+        changesHistory: 'Changes history',
         share: 'Share',
         filteredBySingle: 'Filtered by {0}',
         filteredByDouble: 'Filtered by {0} and {1}',
@@ -324,6 +326,8 @@ const STRINGS: Record<AppLanguage, StringTable> = {
         showMore: 'მეტის ჩვენება...',
         recentCards: 'ბოლო ბარათები',
         searchEmptyState: 'აკრიფეთ გაჩერების, მარშრუტის ან მისამართის საძიებლად',
+        routesSection: 'მარშრუტები',
+        changesHistory: 'ცვლილებების ისტორია',
         share: 'გაზიარება',
         filteredBySingle: 'გაფილტრულია: {0}',
         filteredByDouble: 'გაფილტრულია: {0} და {1}',
@@ -486,6 +490,8 @@ const STRINGS: Record<AppLanguage, StringTable> = {
         showMore: 'Показать ещё...',
         recentCards: 'НЕДАВНИЕ КАРТОЧКИ',
         searchEmptyState: 'Введите запрос для поиска остановок, маршрутов или адресов',
+        routesSection: 'Маршруты',
+        changesHistory: 'История изменений',
         share: 'Поделиться',
         filteredBySingle: 'Отфильтровано по: {0}',
         filteredByDouble: 'Отфильтровано по: {0} и {1}',
@@ -871,6 +877,9 @@ export function applyStaticText() {
     setText('menu-ui-language-label', t('uiLanguage'));
     setText('menu-stop-names-label', t('stopNamesLanguage'));
     setText('menu-map-language-label', t('mapLanguage'));
+    setText('language-section-title', t('language'));
+    setText('routes-section-title', t('routesSection'));
+    setText('menu-service-changes-label', t('changesHistory'));
     setText('menu-simple-numbers-label', t('simpleNumbers'));
     setText('menu-simple-numbers-description', t('simpleNumbersDescription'));
     setText('menu-show-minibuses-label', t('showMinibuses'));

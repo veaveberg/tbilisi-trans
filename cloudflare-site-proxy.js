@@ -1,5 +1,6 @@
 const UPSTREAM_ORIGIN = 'https://veaveberg.github.io';
 const UPSTREAM_BASE = '/tbilisi-trans';
+const HISTORY_PATH = '/data-history';
 const STATIC_EXT_RE = /\.[a-z0-9]+$/i;
 
 function isHtmlNavigation(request) {
@@ -12,7 +13,8 @@ function buildUpstreamUrl(requestUrl, request) {
     const path = url.pathname;
     const subpath = path === '/' ? '/' : path;
     const isStaticAsset = STATIC_EXT_RE.test(subpath);
-    const isDirectoryPage = subpath === '/' || subpath.startsWith('/privacy-policy') || subpath.startsWith('/support');
+    const isDirectoryPage = subpath === '/' || subpath.startsWith('/privacy-policy') || subpath.startsWith('/support')
+        || subpath === `${HISTORY_PATH}/` || subpath === `${UPSTREAM_BASE}${HISTORY_PATH}/`;
 
     if (isHtmlNavigation(request) && !isStaticAsset && !isDirectoryPage) {
         return `${UPSTREAM_ORIGIN}${UPSTREAM_BASE}/index.html`;
@@ -32,6 +34,12 @@ function buildUpstreamUrl(requestUrl, request) {
 
 export default {
     async fetch(request) {
+        const url = new URL(request.url);
+        if (url.pathname === HISTORY_PATH || url.pathname === `${UPSTREAM_BASE}${HISTORY_PATH}`) {
+            url.pathname += '/';
+            return Response.redirect(url, 308);
+        }
+
         const upstreamUrl = buildUpstreamUrl(request.url, request);
         if (!upstreamUrl) {
             return new Response('Not found', { status: 404 });
