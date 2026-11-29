@@ -2779,7 +2779,6 @@ export function renderArrivals(arrivalsData, currentStopId = null) {
         div.setAttribute('data-minutes-original', item.minutes); // Reset original minutes for countdown
         div.setAttribute('data-item-type', item.type);
         div.setAttribute('data-needs-fetch', item.needsFetch ? '1' : '0');
-        div.style.borderLeftColor = item.color;
         const destinationFilterActive = shouldFilterArrivals && typeof isRouteAllowed === 'function';
         const matchesDestinationFilter = destinationFilterActive ? isRouteAllowed(item.data) : true;
         const routeChipFilterActive = selectedRouteIds.size > 0;

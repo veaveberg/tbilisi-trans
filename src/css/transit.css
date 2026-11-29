@@ -1,9 +1,10 @@
 @import './route-timetable.css';
 /* --- Transit Specific UI (Arrivals, Routes) --- */
 .arrivals-list {
+    --arrival-row-gap: 16px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--arrival-row-gap);
     padding-top: 8px !important;
 }
 
@@ -11,21 +12,26 @@
     --arrival-primary-time-height: 1.75rem;
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-        "top time"
-        "bottom bottom";
+    grid-template-areas: "details time";
+    column-gap: 8px;
     align-items: stretch;
     padding: 0;
-    background: var(--bg-panel);
-    border-radius: 8px;
-    border-left: 4px solid var(--primary);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    background: transparent;
     cursor: pointer;
-    transition: background 0.2s, transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.4s ease;
+    transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.4s ease;
     flex-shrink: 0;
     position: relative;
     will-change: transform, opacity;
-    overflow: hidden;
+}
+
+.arrivals-list > .arrival-item + .arrival-item::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: calc(var(--arrival-row-gap) / -2);
+    height: 1px;
+    background: var(--border-light);
+    pointer-events: none;
 }
 
 .arrival-item.route-filter-faded {
@@ -37,8 +43,24 @@
 }
 
 @media (hover: hover) {
-    .arrival-item:hover {
+    .arrival-item {
+        isolation: isolate;
+    }
+
+    .arrival-item::before {
+        content: '';
+        position: absolute;
+        inset: -5px -8px;
+        z-index: -1;
+        border-radius: 8px;
         background: var(--bg-secondary);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s;
+    }
+
+    .arrival-item:hover::before {
+        opacity: 1;
     }
 
     .arrival-item.route-filter-faded:hover {
@@ -52,7 +74,10 @@
 
 /* Two-column layout */
 .arrival-card-left {
-    display: contents;
+    grid-area: details;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
     min-width: 0;
 }
 
@@ -61,34 +86,23 @@
     display: flex;
     align-items: flex-start;
     justify-content: flex-end;
-    padding: 10px 14px 10px 8px;
     flex-shrink: 0;
 }
 
 .arrival-card-top {
-    grid-area: top;
     display: flex;
     align-items: flex-start;
-    padding-top: 10px;
-    padding-bottom: 4px;
-    padding-left: 10px;
-    padding-right: 8px;
 }
 
 .arrival-card-bottom {
-    grid-area: bottom;
-    padding-bottom: 10px;
-    padding-left: 10px;
-    padding-right: 14px;
+    margin-top: 4px;
     font-size: 0.85rem;
     color: var(--text-secondary);
-    min-height: 10px;
-    line-height: 1.4;
+    line-height: 1.2;
 }
 
 .schedule-times {
     font-weight: inherit;
-    white-space: nowrap;
     display: inline;
 }
 
@@ -106,14 +120,6 @@
 
 .panel.metro-mode .arrival-item {
     display: flex;
-    overflow: hidden;
-}
-
-.panel.metro-mode .arrival-card-left {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    min-width: 0;
 }
 
 /* Larger arrival time in right column */
@@ -206,6 +212,14 @@ body.dark-mode .arrival-item .led-text.led-text-secondary {
     font-weight: 600;
     text-align: right;
     white-space: nowrap;
+}
+
+.arrival-item .led-text-secondary[data-secondary-index="1"]:not(.scheduled-time, .stale-live-time) {
+    opacity: 0.6;
+}
+
+.arrival-item .led-text-secondary[data-secondary-index="2"]:not(.scheduled-time, .stale-live-time) {
+    opacity: 0.6;
 }
 
 /* Target led-text specifically since that's what we use now */

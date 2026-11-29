@@ -265,6 +265,22 @@
     background: transparent;
 }
 
+/* Keep the grabber close to the heading on stop and route cards. */
+:is(#info-panel, #route-info) > .drag-handle {
+    margin: 8px auto 10px;
+}
+
+:is(#info-panel, #route-info) > .panel-header {
+    padding-top: 0;
+}
+
+:is(#info-panel, #route-info) > .loading-status-text {
+    position: static;
+    transform: none;
+    text-align: center;
+    margin-bottom: 4px;
+}
+
 .panel-header h2 {
     margin: 0;
     flex: 1;
@@ -284,10 +300,17 @@
     min-width: 0;
 }
 
+:is(#info-panel, #route-info) .header-title-container {
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    min-height: 32px;
+}
+
 #stop-name {
     font-size: 1.25rem;
     margin: 0;
-    padding: 0;
+    padding: max(0px, calc((32px - 1lh) / 2)) 0;
 }
 
 /* Panel Controls (Back & Close) */

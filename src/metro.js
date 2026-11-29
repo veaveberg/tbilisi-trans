@@ -473,7 +473,7 @@ export async function handleMetroStop(stop, panel, nameEl, listEl, {
                             }
                             arrivalItems.push(`
                                 <div class="arrival-item metro-consolidated-item" 
-                                     style="border-left-color: #${route.color || 'ef4444'}; cursor: pointer;"
+                                     style="cursor: pointer;"
                                      data-route-id="${route.id}"
                                      data-headsign="${rawHeadsign}"
                                      data-first-train="${firstTrain}"
