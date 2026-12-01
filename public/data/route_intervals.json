@@ -3770,7 +3770,7 @@
     "mode": "BUS",
     "source": "tbilisi",
     "firstDeparture": 390,
-    "lastDeparture": 1397,
+    "lastDeparture": 1395,
     "pattern": [
       {
         "start": 6,
@@ -5899,6 +5899,21 @@
     "pattern": [
       {
         "start": 6,
+        "end": 12,
+        "interval": 15
+      },
+      {
+        "start": 12,
+        "end": 13,
+        "interval": 20
+      },
+      {
+        "start": 13,
+        "end": 14,
+        "interval": 15
+      },
+      {
+        "start": 14,
         "end": 23,
         "interval": 15
       }
@@ -6054,26 +6069,6 @@
     "pattern": [
       {
         "start": 7,
-        "end": 12,
-        "interval": 15
-      },
-      {
-        "start": 12,
-        "end": 13,
-        "interval": 20
-      },
-      {
-        "start": 13,
-        "end": 15,
-        "interval": 15
-      },
-      {
-        "start": 15,
-        "end": 16,
-        "interval": 20
-      },
-      {
-        "start": 16,
         "end": 23,
         "interval": 15
       }
@@ -6749,13 +6744,23 @@
     "pattern": [
       {
         "start": 6,
-        "end": 21,
+        "end": 13,
         "interval": 15
       },
       {
-        "start": 21,
+        "start": 13,
+        "end": 14,
+        "interval": 20
+      },
+      {
+        "start": 14,
+        "end": 15,
+        "interval": 15
+      },
+      {
+        "start": 15,
         "end": 22,
-        "interval": 19
+        "interval": 16
       },
       {
         "start": 22,
@@ -8209,28 +8214,8 @@
     "pattern": [
       {
         "start": 7,
-        "end": 11,
-        "interval": 28
-      },
-      {
-        "start": 11,
-        "end": 12,
-        "interval": 42
-      },
-      {
-        "start": 12,
-        "end": 14,
-        "interval": 28
-      },
-      {
-        "start": 14,
-        "end": 15,
-        "interval": 42
-      },
-      {
-        "start": 15,
         "end": 23,
-        "interval": 27
+        "interval": 28
       }
     ]
   },
