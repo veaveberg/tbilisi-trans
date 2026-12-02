@@ -1,8 +1,8 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-02T02:04:08.892Z",
-  "baseDatasetVersion": "261202-0604",
-  "correctionsVersion": "261202-0604",
+  "generatedAt": "2026-12-02T06:53:54.704Z",
+  "baseDatasetVersion": "261202-1053",
+  "correctionsVersion": "261202-1053",
   "minAppVersion": "26.5.3",
   "files": {
     "tbilisi_stops_en.json": {
@@ -39,7 +39,7 @@
     },
     "tbilisi_routes_details_en.json": {
       "category": "base",
-      "sha256": "98c0d69af1da0c7ae8aefed24a35d14f876ce9939c39e326564cf0b423e6d0a7",
+      "sha256": "2c1ce82802932d9322b190f012ed700e52395e3cca5de4902b8f3b36d9302a51",
       "size": 1968942,
       "url": "tbilisi_routes_details_en.json",
       "source": "tbilisi",
@@ -47,7 +47,7 @@
     },
     "tbilisi_routes_details_ka.json": {
       "category": "base",
-      "sha256": "d304da7d3dadb45cb1394727fc49ef813c0bb927202068751c828ac9870e5d52",
+      "sha256": "b191b6369742469bca299964ad89c55111aea99a581d6e397fcec8f2ddda32dc",
       "size": 2419501,
       "url": "tbilisi_routes_details_ka.json",
       "source": "tbilisi",
@@ -101,7 +101,7 @@
     },
     "rustavi_routes_details_en.json": {
       "category": "base",
-      "sha256": "325e0c24b67b8f075bb9b262f4d40491b2da30f7c7107acb90d48facfdad851e",
+      "sha256": "ec4b289321dbf0e3533900e38d2fdec595207a159c9f9b2c68e1a6feca1671fc",
       "size": 145282,
       "url": "rustavi_routes_details_en.json",
       "source": "rustavi",
@@ -109,7 +109,7 @@
     },
     "rustavi_routes_details_ka.json": {
       "category": "base",
-      "sha256": "702cd721787f7bc4c836f863b77155e5a0b126ccd64d1119a91d5f87ddde29d5",
+      "sha256": "7ed2bf0e815078f1a9a0fe78ac4b4040e6fffec371a4b086515b4af57942fe80",
       "size": 170638,
       "url": "rustavi_routes_details_ka.json",
       "source": "rustavi",
