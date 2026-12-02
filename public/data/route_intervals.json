@@ -4400,7 +4400,7 @@
       {
         "start": 21,
         "end": 23,
-        "interval": 19
+        "interval": 20
       }
     ]
   },
@@ -4840,7 +4840,7 @@
     "mode": "BUS",
     "source": "tbilisi",
     "firstDeparture": 420,
-    "lastDeparture": 1350,
+    "lastDeparture": 1360,
     "pattern": [
       {
         "start": 7,
@@ -4859,13 +4859,8 @@
       },
       {
         "start": 17,
-        "end": 22,
-        "interval": 20
-      },
-      {
-        "start": 22,
         "end": 23,
-        "interval": 30
+        "interval": 20
       }
     ]
   },
@@ -7861,7 +7856,7 @@
   },
   "1:R98471": {
     "shortName": "364",
-    "longName": "Freedom Square - Mtatsminda Park",
+    "longName": "M/S Rustaveli - Mtatsminda Park",
     "mode": "BUS",
     "source": "tbilisi",
     "firstDeparture": 475,

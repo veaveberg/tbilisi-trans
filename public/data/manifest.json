@@ -1,14 +1,14 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-01T02:05:07.991Z",
-  "baseDatasetVersion": "261201-0605",
-  "correctionsVersion": "261201-0605",
+  "generatedAt": "2026-12-02T02:04:08.892Z",
+  "baseDatasetVersion": "261202-0604",
+  "correctionsVersion": "261202-0604",
   "minAppVersion": "26.5.3",
   "files": {
     "tbilisi_stops_en.json": {
       "category": "base",
-      "sha256": "fcb08bcf537fa781e41a37ee20cb1815ce79ad199d0885d5871016079672169d",
-      "size": 325153,
+      "sha256": "cf983f88c75742851d924e6a552982a89cfa91ddf403ce4158d8b50c539995b0",
+      "size": 325015,
       "url": "tbilisi_stops_en.json",
       "source": "tbilisi",
       "locale": "en"
@@ -23,47 +23,47 @@
     },
     "tbilisi_routes_en.json": {
       "category": "base",
-      "sha256": "f8c650d3080a118f28a6234ee861b6e619fe3b8e4c6af9ecf3e240257abd18c0",
-      "size": 152846,
+      "sha256": "797aa1250d9daad47cdf84a874a753f95e73f73670e9f21ad1018e1939c11202",
+      "size": 153447,
       "url": "tbilisi_routes_en.json",
       "source": "tbilisi",
       "locale": "en"
     },
     "tbilisi_routes_ka.json": {
       "category": "base",
-      "sha256": "7def3e85a1d28bb6d28c1b1210eebd53731b9a24440e32a711e03db587583f95",
-      "size": 158936,
+      "sha256": "98281658913bfeaa2cd7465b5b2b253baa46da897ea39ce5d16a1008baa767e5",
+      "size": 159530,
       "url": "tbilisi_routes_ka.json",
       "source": "tbilisi",
       "locale": "ka"
     },
     "tbilisi_routes_details_en.json": {
       "category": "base",
-      "sha256": "0a3faf5c6670e42105ee6cff43f8e5cf8d63652225326dfc8642d270e5f921d5",
-      "size": 1956464,
+      "sha256": "98c0d69af1da0c7ae8aefed24a35d14f876ce9939c39e326564cf0b423e6d0a7",
+      "size": 1968942,
       "url": "tbilisi_routes_details_en.json",
       "source": "tbilisi",
       "locale": "en"
     },
     "tbilisi_routes_details_ka.json": {
       "category": "base",
-      "sha256": "2bf1d42b6afcbcbcc34883a2367bbfe6c519eacc4fa18b41961719d971aa246a",
-      "size": 2402582,
+      "sha256": "d304da7d3dadb45cb1394727fc49ef813c0bb927202068751c828ac9870e5d52",
+      "size": 2419501,
       "url": "tbilisi_routes_details_ka.json",
       "source": "tbilisi",
       "locale": "ka"
     },
     "tbilisi_polylines.json": {
       "category": "base",
-      "sha256": "da5c0c50d4123eaa1da150322762e85eb88bcb5426026e210bc12c9f2965ad12",
-      "size": 430952,
+      "sha256": "0ba53dff5c6f56afc8bd12ef23ac647c72301fd32b2c4bf31ddcb7c2e5970bc0",
+      "size": 426571,
       "url": "tbilisi_polylines.json",
       "source": "tbilisi"
     },
     "tbilisi_schedules.json": {
       "category": "base",
-      "sha256": "f4533d538b115f2d787547d0d3bb0e21852d9792c59e010013ab7bfec913095b",
-      "size": 13668588,
+      "sha256": "f0283c65f5036026f9fba97990bdcc249fed40eb9c866411d10b7e8e1cf40a27",
+      "size": 13894308,
       "url": "tbilisi_schedules.json",
       "source": "tbilisi"
     },
@@ -85,32 +85,32 @@
     },
     "rustavi_routes_en.json": {
       "category": "base",
-      "sha256": "2eb285b62868d17e4b410fcec5caecf189033087149673a05b775fc5ce35d42e",
-      "size": 9344,
+      "sha256": "1781700eac45d9620371ba13a0c26d3a084005ac0d3aeed54646124ff8cf8423",
+      "size": 9504,
       "url": "rustavi_routes_en.json",
       "source": "rustavi",
       "locale": "en"
     },
     "rustavi_routes_ka.json": {
       "category": "base",
-      "sha256": "367f27df2f07fbb758016cd0fa1e9ab57cfb7039ab4a736b1d379b389ef7cc7f",
-      "size": 10032,
+      "sha256": "d51b52ad00770528ee4431d667a111c7498e73a84572fe7cf7fa6352f245008c",
+      "size": 10192,
       "url": "rustavi_routes_ka.json",
       "source": "rustavi",
       "locale": "ka"
     },
     "rustavi_routes_details_en.json": {
       "category": "base",
-      "sha256": "a9dbdd722c2a8b75fa380d06c758d1a69143484a16e17d2fa1b66e6d40753fbc",
-      "size": 142382,
+      "sha256": "325e0c24b67b8f075bb9b262f4d40491b2da30f7c7107acb90d48facfdad851e",
+      "size": 145282,
       "url": "rustavi_routes_details_en.json",
       "source": "rustavi",
       "locale": "en"
     },
     "rustavi_routes_details_ka.json": {
       "category": "base",
-      "sha256": "1079e34b8c3d31ebf9f37fa29b11292bd4edb862b6da278fd63baf25d77affb6",
-      "size": 167738,
+      "sha256": "702cd721787f7bc4c836f863b77155e5a0b126ccd64d1119a91d5f87ddde29d5",
+      "size": 170638,
       "url": "rustavi_routes_details_ka.json",
       "source": "rustavi",
       "locale": "ka"
@@ -124,7 +124,7 @@
     },
     "rustavi_schedules.json": {
       "category": "base",
-      "sha256": "5a08cd161ac722371c077a8d5926168e5db38404e5f72ec0cf58861f1d1bc51c",
+      "sha256": "4e57b1719754bc215da22ac16195586ba24ab5a0ef7d5b80ce1bd3dbd14a283e",
       "size": 577930,
       "url": "rustavi_schedules.json",
       "source": "rustavi"
@@ -248,7 +248,7 @@
     },
     "batumi_schedules.json": {
       "category": "base",
-      "sha256": "75b5b02544228d08c807298371ddbc5f3b5c7171d30276ea541bdcfa9f08404e",
+      "sha256": "2b90ecec02973423a2da89aa0b91c9b2788ed7cf3cb8ffd96bb15a3269d7faab",
       "size": 688160,
       "url": "batumi_schedules.json",
       "source": "batumi"
@@ -273,8 +273,8 @@
     },
     "route_intervals.json": {
       "category": "base",
-      "sha256": "848859ed89db21200a5074c7a865962a83b17f0fbb09d80604a311a1a1009ce4",
-      "size": 183450,
+      "sha256": "d67789c1871a83171b290f3ab7860114bf8e2066dc06bd204f57f9a1a425e3d8",
+      "size": 183369,
       "url": "route_intervals.json"
     },
     "long_segments.geojson": {
