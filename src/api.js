@@ -1850,11 +1850,11 @@ function batumiPatternSuffix(status) {
     return `${Number.isFinite(numericStatus) ? Math.max(0, numericStatus - 1) : 0}:01`;
 }
 
-async function fetchBatumiRouteLive(source, routeId) {
+async function fetchBatumiRouteLive(source, routeId, fresh = false) {
     const apiRouteId = restoreApiId(routeId, source);
     const cacheKey = `${source.id}:${apiRouteId}`;
     const cached = batumiLiveRouteCache.get(cacheKey);
-    if (cached && Date.now() - cached.timestamp < BATUMI_LIVE_ROUTE_TTL) return cached.data;
+    if (!fresh && cached && Date.now() - cached.timestamp < BATUMI_LIVE_ROUTE_TTL) return cached.data;
 
     const url = `${getApiBaseUrl(source)}/api/getLiveData?routeId=${encodeURIComponent(apiRouteId)}`;
     const response = await fetch(url, {
@@ -1869,7 +1869,7 @@ async function fetchBatumiRouteLive(source, routeId) {
     return data;
 }
 
-async function fetchBatumiArrivalsForStop(stopId, source, routeId = null, limit = 30) {
+async function fetchBatumiArrivalsForStop(stopId, source, routeId = null, limit = 30, fresh = false) {
     await preloadStaticRoutesDetails();
     const routeIds = routeId
         ? [processId(routeId, source)]
@@ -1879,7 +1879,7 @@ async function fetchBatumiArrivalsForStop(stopId, source, routeId = null, limit 
     const results = await Promise.all(routeIds.map(async appRouteId => {
         try {
             const details = getStaticRouteDetails(appRouteId);
-            const live = await fetchBatumiRouteLive(source, appRouteId);
+            const live = await fetchBatumiRouteLive(source, appRouteId, fresh);
             const arrivalEntries = Array.isArray(live.arrivalTime)
                 ? live.arrivalTime
                 : Object.values(live.arrivalTime || {});
@@ -1920,11 +1920,13 @@ async function fetchBatumiArrivalsForStop(stopId, source, routeId = null, limit 
             });
         } catch (error) {
             console.warn(`[Batumi] Live arrivals failed for ${appRouteId}`, error);
-            return [];
+            return null;
         }
     }));
 
-    return results.flat()
+    const arrivals = results.filter(result => result !== null).flat();
+    if (fresh && !arrivals.length && results.includes(null)) throw new Error('Batumi arrivals are unavailable');
+    return arrivals
         .sort((a, b) => a.realtimeArrivalMinutes - b.realtimeArrivalMinutes)
         .slice(0, limit);
 }
@@ -1986,7 +1988,7 @@ export async function fetchArrivalsForStopIds(ids, options = {}) {
     const promises = ids.map(async (id) => {
         // Check cache first
         const stopCacheKey = `${id}|stop|${maxNumberOfArrivalTimes}`;
-        const cached = getCachedArrivals(stopCacheKey);
+        const cached = options.fresh ? null : getCachedArrivals(stopCacheKey);
         if (cached) {
             console.log(`[fetchArrivalsForStopIds] Cache HIT for ${id}`);
             return cached;
@@ -1995,12 +1997,12 @@ export async function fetchArrivalsForStopIds(ids, options = {}) {
         const routedSource = sourceForAppId(id, sources, defaultSource);
         if (routedSource?.adapter === 'batumi') {
             try {
-                const arrivals = await fetchBatumiArrivalsForStop(id, routedSource, null, maxNumberOfArrivalTimes);
+                const arrivals = await fetchBatumiArrivalsForStop(id, routedSource, null, maxNumberOfArrivalTimes, options.fresh);
                 setCachedArrivals(stopCacheKey, arrivals);
                 return arrivals;
             } catch (error) {
                 console.warn(`[Batumi] Failed to fetch arrivals for ${id}`, error);
-                return [];
+                return null;
             }
         }
 
@@ -2018,7 +2020,8 @@ export async function fetchArrivalsForStopIds(ids, options = {}) {
                 if (!res.ok) throw new Error(`Fail: ${res.status}`);
                 const arrivals = await res.json();
                 // Tag each arrival with the source stop ID so we know which stop it came from
-                const taggedArrivals = Array.isArray(arrivals) ? arrivals.map(a => ({ ...a, _sourceStopId: id })) : [];
+                if (!Array.isArray(arrivals)) throw new Error('Invalid arrivals response');
+                const taggedArrivals = arrivals.map(a => ({ ...a, _sourceStopId: id }));
                 // Cache the result
                 setCachedArrivals(stopCacheKey, taggedArrivals);
                 return taggedArrivals;
@@ -2035,37 +2038,40 @@ export async function fetchArrivalsForStopIds(ids, options = {}) {
                 // Try others
                 for (const source of sources) {
                     if (source.id === bestSource.id) continue;
-                    try { return await tryFetch(source); } catch (ee) { }
+                    try {
+                        const fallback = await tryFetch(source);
+                        // An empty result from another provider cannot confirm this stop is empty.
+                        if (!options.fresh || fallback.length) return fallback;
+                    } catch { }
                 }
                 throw e;
             }
         } catch (err) {
             console.warn(`Failed to fetch arrivals for equivalent ID ${id}:`, err);
-            return [];
+            return null;
         }
     });
 
     const results = await Promise.all(promises);
-    const flat = results.flat();
+    const flat = results.filter(result => result !== null).flat();
 
     // --- Arrivals Blocklist ---
     // Filter out live arrivals for (stop, route) combos that have been manually
     // removed from the schedule in static data. The live Rustavi API will still
     // report real-time positions for these buses, but we suppress them here.
     const arrivalsBlocklist = getArrivalsBlocklist();
-    if (arrivalsBlocklist.size > 0) {
-        return flat.filter(arrival => {
-            const stopId = arrival._sourceStopId;
-            if (!stopId) return true;
-            const blockedRoutes = arrivalsBlocklist.get(stopId) ||
-                arrivalsBlocklist.get(processId(stopId, sources.find(s => s.id === 'rustavi')));
-            if (!blockedRoutes) return true;
-            const shortName = arrival.shortName || arrival.routeShortName;
-            return !blockedRoutes.has(shortName);
-        });
-    }
+    const arrivals = arrivalsBlocklist.size > 0 ? flat.filter(arrival => {
+        const stopId = arrival._sourceStopId;
+        if (!stopId) return true;
+        const blockedRoutes = arrivalsBlocklist.get(stopId) ||
+            arrivalsBlocklist.get(processId(stopId, sources.find(s => s.id === 'rustavi')));
+        if (!blockedRoutes) return true;
+        const shortName = arrival.shortName || arrival.routeShortName;
+        return !blockedRoutes.has(shortName);
+    }) : flat;
 
-    return flat;
+    if (options.fresh && !arrivals.length && results.includes(null)) throw new Error('Live arrivals are unavailable');
+    return arrivals;
 }
 
 /**

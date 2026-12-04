@@ -1763,7 +1763,7 @@ export async function fetchArrivalsOptimistic(stopId) {
 /**
  * Fetch arrivals for a stop (including equivalent/merged stops)
  */
-export async function fetchArrivals(stopId) {
+export async function fetchArrivals(stopId, { fresh = false } = {}) {
     const equivalentIds = deps.getEquivalentStops ?
         deps.getEquivalentStops(stopId, false) : [stopId];
 
@@ -1788,7 +1788,7 @@ export async function fetchArrivals(stopId) {
         : 150;
 
     // Note: Loading state is managed by ArrivalsController
-    const combined = await api.fetchArrivalsForStopIds(Array.from(idsToCheck), { maxNumberOfArrivalTimes });
+    const combined = await api.fetchArrivalsForStopIds(Array.from(idsToCheck), { maxNumberOfArrivalTimes, fresh });
     console.debug(`[ArrivalLoad] stop response stop=${stopId} count=${combined.length} max=${maxNumberOfArrivalTimes}`);
 
     const normalizedCombined = combined.map(a => {

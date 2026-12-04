@@ -20,6 +20,7 @@ class ArrivalsController {
         this.stopId = null;
         this.arrivals = [];
         this.timestamp = 0;
+        this.failedAt = null;
         this.abortController = null;
         this.refreshTimer = null;
         this.isRefreshing = false;
@@ -41,10 +42,14 @@ class ArrivalsController {
         this.abortController = new AbortController();
 
         // Phase 0: Cleanup (Only if switching stops)
-        if (this.stopId && !isRefresh) {
+        if (!isRefresh) {
             this.arrivals = [];
+            this.timestamp = 0;
+            this.failedAt = null;
+            window.arrivalsDataTimestamp = 0;
             window.lastArrivals = [];
-            renderArrivals([], stopId); // Clears list
+            setArrivalsLiveDataStale(false);
+            if (this.stopId) renderArrivals([], stopId);
         }
 
         this.stopId = stopId;
@@ -61,7 +66,7 @@ class ArrivalsController {
 
                 if (scheduled.length > 0) {
                     this.arrivals = scheduled;
-                    this.timestamp = Date.now();
+                    window.arrivalsDataTimestamp = Date.now();
                     window.lastArrivals = scheduled;
                     renderArrivals(scheduled, stopId);
                     console.debug('[ArrivalLoad] scheduled rendered', { stopId, requestId, count: scheduled.length });
@@ -72,47 +77,28 @@ class ArrivalsController {
         }
 
         // === PHASE 2: Live fetch (loading bar visible) ===
+        if (requestId !== this.requestSeq) return;
         updateArrivalsLoadingState(true);
         try {
-            const live = await fetchArrivals(stopId);
-            if (requestId !== this.requestSeq || this.stopId !== stopId) {
-                console.debug('[ArrivalLoad] live response discarded', { stopId, requestId, currentRequestId: this.requestSeq, activeStopId: this.stopId });
-                return;
-            }
+            const live = await fetchArrivals(stopId, { fresh: true });
+            if (requestId !== this.requestSeq) return;
 
-            if (live.length > 0) {
-                // Upgrade to live data
-                this.arrivals = live;
-                this.timestamp = Date.now();
-                window.lastArrivals = live;
-                window.arrivalsDataTimestamp = this.timestamp;
-                setArrivalsLiveDataStale(false);
-                renderArrivals(live, stopId);
-                console.debug('[ArrivalLoad] live rendered', { stopId, requestId, count: live.length });
-            } else if (this.arrivals.length === 0) {
-                // No live AND no scheduled - render empty state
-                renderArrivals([], stopId);
-                console.debug('[ArrivalLoad] empty rendered', { stopId, requestId });
-            }
-            // else: keep showing scheduled (already rendered in phase 1)
-
-            // An empty response is still a successful live-data check. Without
-            // this timestamp, the refresh loop compares Date.now() with zero
-            // and immediately starts another request on every 5-second tick.
-            if (live.length === 0) {
-                this.timestamp = Date.now();
-                window.arrivalsDataTimestamp = this.timestamp;
-            }
-
-            if (requestId === this.requestSeq) {
-                this.startRefreshTimer();
-            }
+            this.arrivals = live;
+            this.timestamp = Date.now();
+            this.failedAt = null;
+            window.lastArrivals = live;
+            window.arrivalsDataTimestamp = this.timestamp;
+            setArrivalsLiveDataStale(false);
+            renderArrivals(live, stopId);
         } catch (e) {
+            if (requestId !== this.requestSeq) return;
+
+            this.failedAt = Date.now();
+            setArrivalsLiveDataStale(true);
             console.warn('[ArrivalsController] Live fetch failed:', e);
-            console.debug('[ArrivalLoad] live fetch failed', { stopId, requestId, message: e?.message });
-            // Keep showing scheduled data if available
         } finally {
             updateArrivalsLoadingState(false);
+            if (requestId === this.requestSeq) this.startRefreshTimer();
         }
     }
 
@@ -126,8 +112,8 @@ class ArrivalsController {
             if (!this.stopId || this.isRefreshing) return;
             if (document.hidden) return;
 
-            const age = (Date.now() - this.timestamp) / 1000;
-            const threshold = this.getRefreshThreshold();
+            const age = (Date.now() - (this.failedAt ?? this.timestamp)) / 1000;
+            const threshold = this.failedAt === null ? this.getRefreshThreshold() : 15;
 
             if (age > threshold) {
                 this.refresh();
@@ -136,6 +122,7 @@ class ArrivalsController {
     }
 
     pause() {
+        this.requestSeq++;
         if (this.abortController) this.abortController.abort();
         if (this.refreshTimer) clearInterval(this.refreshTimer);
         this.refreshTimer = null;
@@ -191,6 +178,7 @@ class ArrivalsController {
         this.stopId = null;
         this.arrivals = [];
         this.timestamp = 0;
+        this.failedAt = null;
 
         // Force reset the loading state
         window._arrivalsLoadingCount = 0;
