@@ -4,6 +4,7 @@
   "version": "0.0.1",
   "type": "module",
   "scripts": {
+    "predev": "npm run data:pull || echo 'GitHub data sync failed. Starting with the local snapshot.'",
     "dev": "vite",
     "preview:history": "python3 scripts/serve-history-preview.py",
     "prefetch": "npm run prefetch:tbilisi && npm run prefetch:rustavi && npm run prefetch:kutaisi && npm run prefetch:batumi",
@@ -11,6 +12,8 @@
     "prefetch:rustavi": "node scripts/prefetch-rustavi.js",
     "prefetch:kutaisi": "node scripts/prefetch-kutaisi.js",
     "prefetch:batumi": "node scripts/prefetch-batumi.js",
+    "data:pull": "node scripts/github-data.js pull",
+    "data:push-overrides": "node scripts/github-data.js push-overrides",
     "data:update": "node scripts/update-data.js",
     "data:update:no-archive": "node scripts/update-data.js --skip-archive",
     "data:update:tbilisi": "node scripts/update-data.js --source=tbilisi",
