@@ -85,7 +85,11 @@ const scheduleRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'transit-schedule-his
 try {
     const oldSchedule = [{ fromDay: 'MONDAY', toDay: 'FRIDAY', serviceDates: ['2026-01-01'], stops: [{ id: 'first', arrivalTimes: '08:00,09:00' }, { id: 'later', arrivalTimes: '08:15,09:15' }] }];
     const rolled = [{ ...oldSchedule[0], serviceDates: ['2026-01-08'] }];
-    const changed = structuredClone(rolled);
+    const renamed = structuredClone(rolled);
+    renamed[0].stops[0].name = 'Renamed origin';
+    renamed[0].stops[1].name = 'Renamed downstream stop';
+    assert.deepEqual(compareRecords({ route: oldSchedule }, { route: renamed }, { schedules: true }), [], 'Embedded stop names belong only in stop history');
+    const changed = structuredClone(renamed);
     changed[0].stops[1].arrivalTimes = '08:20,09:20';
     const options = { schedules: true };
     assert.deepEqual(compareRecords({ route: oldSchedule }, { route: rolled }, options), [], 'Date rollovers must not be modified schedules');

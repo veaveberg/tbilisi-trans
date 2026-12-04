@@ -36,12 +36,16 @@ function movement(old, current) {
     return Math.round(6371000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(Math.max(0, 1 - a))));
 }
 
-// Calendar dates advance routinely. Weekday applicability, stop order and all
-// stop times still participate in the comparison.
-export function isScheduleDateRollover(before, after) {
+// Service dates roll forward and stop names are tracked in stop history.
+export function scheduleStopData(stops) {
+    return Array.isArray(stops) ? stops.map(({ name, ...stop }) => stop) : stops;
+}
+
+export function isSameTimetable(before, after) {
     if (!Array.isArray(before) || !Array.isArray(after)) return false;
-    const withoutDates = schedule => schedule.map(({ serviceDates, ...service }) => service);
-    return isDeepStrictEqual(withoutDates(before), withoutDates(after));
+    const timetable = schedule => schedule.map(({ serviceDates, ...service }) =>
+        Object.hasOwn(service, 'stops') ? { ...service, stops: scheduleStopData(service.stops) } : service);
+    return isDeepStrictEqual(timetable(before), timetable(after));
 }
 
 export function enrichChanges(groups, before, after, aliases = new Map()) {
@@ -110,7 +114,7 @@ export function enrichChanges(groups, before, after, aliases = new Map()) {
                         return snapshot.schedules?.[snapshot === previous ? change.previousId || change.id : change.id];
                     };
                     const oldSchedule = load(previous), newSchedule = load(next);
-                    context.description = change.status === 'added' ? 'Schedule added.' : change.status === 'removed' ? 'Schedule removed from the saved data.' : oldSchedule && newSchedule && isScheduleDateRollover(oldSchedule, newSchedule) ? 'Service dates updated; timetable unchanged.' : 'Timetable or service information updated.';
+                    context.description = change.status === 'added' ? 'Schedule added.' : change.status === 'removed' ? 'Schedule removed from the saved data.' : oldSchedule && newSchedule && isSameTimetable(oldSchedule, newSchedule) ? 'Service dates updated; timetable unchanged.' : 'Timetable or service information updated.';
                     const hasTimes = schedule => Array.isArray(schedule) && schedule.some(service => service.stops?.some(stop => String(stop.arrivalTimes || '').split(',').some(time => time.trim())));
                     if (change.status === 'modified' && hasTimes(oldSchedule) && !hasTimes(newSchedule)) context.description = 'Departure times are missing from the new snapshot.';
                 } else if (base === 'polylines') context.description = change.status === 'modified' ? 'Route geometry updated.' : `Route geometry ${change.status}.`;

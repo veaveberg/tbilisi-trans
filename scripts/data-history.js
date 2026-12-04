@@ -6,7 +6,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { writeRouteHistoryAssets } from './data-history-route-assets.js';
 import { matchRouteIdentities, alignRouteRecords } from './data-history-identities.js';
-import { cityContext, enrichChanges, linkRelatedChanges, isScheduleDateRollover } from './data-history-context.js';
+import { cityContext, enrichChanges, linkRelatedChanges, isSameTimetable, scheduleStopData } from './data-history-context.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CITIES = ['tbilisi', 'rustavi', 'kutaisi', 'batumi'];
@@ -29,7 +29,7 @@ function compact(value) {
             const times = String(stop?.arrivalTimes || '').split(',').filter(Boolean);
             return { fromDay: service.fromDay, toDay: service.toDay, serviceDates: service.serviceDates || [], stopCount: service.stops?.length || 0,
                 firstStop: stop ? { id: stop.id, name: stop.name, departures: times.length, departureTimes: times, firstDeparture: times[0] || null, lastDeparture: times.at(-1) || null } : null,
-                timetableFingerprint: hash(service.stops || []) };
+                timetableFingerprint: hash(scheduleStopData(service.stops || [])) };
         });
     }
     const serialized = JSON.stringify(value);
@@ -53,7 +53,7 @@ export function compareRecords(before, after, { schedules = false, routeDetails 
     const previous = records(before), next = records(after), changes = [];
     for (const id of [...new Set([...previous.keys(), ...next.keys()])].sort()) {
         const old = previous.get(id), current = next.get(id);
-        if (isDeepStrictEqual(old, current) || schedules && previous.has(id) && next.has(id) && isScheduleDateRollover(old, current)) continue;
+        if (isDeepStrictEqual(old, current) || schedules && previous.has(id) && next.has(id) && isSameTimetable(old, current)) continue;
         const status = !previous.has(id) ? 'added' : !next.has(id) ? 'removed' : 'modified';
         const record = current || old;
         const fields = [], technicalFields = [];
