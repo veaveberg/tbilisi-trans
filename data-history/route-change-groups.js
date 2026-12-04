@@ -1,7 +1,13 @@
 import { combineLocalizedGroups } from './localized-change-groups.js';
-import { summarizeSchedule } from './schedule-summary.js';
+import { loopScheduleComparison, summarizeSchedule } from './schedule-summary.js';
 const routeKinds = new Set(['routes', 'routes_details', 'polylines', 'schedules']);
 const names = { routes: 'Route', routes_details: 'Route details', polylines: 'Geometry', schedules: 'Schedule' };
+const stopList = new Intl.ListFormat('en');
+export const inlineStopLimit = 4;
+export const affectedStopName = stop => stop.directions?.length
+    ? `${stop.name} (toward ${stopList.format(stop.directions)})`
+    : stop.name;
+
 const order = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
 export function combineRouteGroups(groups, locale) {
     const visible = combineLocalizedGroups(groups, locale);
@@ -23,54 +29,72 @@ export function combineRouteGroups(groups, locale) {
         const context = { ...primary.change.context };
         context.relatedChanges = [...new Set(members.flatMap(member => member.change.context?.relatedChanges || []))].filter(kind => !routeKinds.has(kind));
         context.serviceChanged = members.some(member => member.base !== 'schedules');
+        const fieldsOf = key => members.flatMap(({ base, change }) => (change[key] || []).map(field => ({ ...field, sourceKind: base, sourceLabel: `${names[base]}${['polylines', 'schedules'].includes(base) ? ` · ${change.id.slice(id.length + 1)}` : ''}` })));
+        const fields = fieldsOf('fields');
+        const loop = loopScheduleComparison(fields);
         const schedules = members.filter(member => member.base === 'schedules');
         context.scheduleChanged = schedules.length > 0;
-        context.scheduleChangeTypes = [...new Set(schedules.flatMap(({ change }) => {
+        context.scheduleChangeTypes = loop ? ['modified'] : [...new Set(schedules.flatMap(({ change }) => {
             const days = change.fields.flatMap(field => summarizeSchedule(field)?.groups || []);
             return days.length
                 ? days.map(day => day.before === null ? 'added' : day.after === null ? 'removed' : 'modified')
                 : [change.status];
         }))];
         context.geometryChanged = members.some(member => member.base === 'polylines');
-        context.renameOnly = context.serviceChanged && members.filter(member => member.base !== 'schedules').every(({ base, change }) => change.status === 'modified' && change.fields.every(field => (base === 'routes' && ['longName', 'shortName'].includes(field.field)) || field.semantic === 'rename'));
-        const notes = [];
-        for (const [type, note] of [['added', 'Schedule added.'], ['removed', 'Schedule removed.'], ['modified', 'Schedule changed.']]) {
-            if (context.scheduleChangeTypes.includes(type)) notes.push(note);
-        }
         for (const key of ['stopsAdded', 'stopsRemoved']) {
-            context[key] = [...new Map(members.flatMap(member => member.change.context?.[key] || []).map(stop => [stop.id, stop])).values()];
+            const stops = new Map();
+            for (const { change } of members) for (const stop of change.context?.[key] || []) {
+                const previous = stops.get(stop.id);
+                const directions = [...new Set([...(previous?.directions || []), ...(stop.directions || [])])];
+                stops.set(stop.id, { ...stop, ...(directions.length ? { directions } : {}) });
+            }
+            context[key] = [...stops.values()];
         }
-        const countStops = (key, action) => context[key].length ? `${context[key].length} ${context[key].length === 1 ? 'stop' : 'stops'} ${action}` : null;
-        const stopNotes = [countStops('stopsAdded', 'added'), countStops('stopsRemoved', 'removed')].filter(Boolean);
-        if (stopNotes.length) notes.push(`${stopNotes.join(', ')}.`);
+        const stopCount = context.stopsAdded.length + context.stopsRemoved.length;
+        context.labelOnly = context.serviceChanged && !context.scheduleChanged && !context.geometryChanged && !stopCount
+            && members.every(({ base, change }) => change.status === 'modified' && change.fields.length
+                && change.fields.every(field => (base === 'routes' && field.field === 'longName' && typeof field.before === 'string' && typeof field.after === 'string') || field.semantic === 'rename'));
+        const notes = [];
+        if (stopCount) {
+            const describeStops = stops => stopCount <= inlineStopLimit
+                ? stopList.format(stops.map(affectedStopName))
+                : `${stops.length} ${stops.length === 1 ? 'stop' : 'stops'}`;
+            const added = context.stopsAdded.length ? `Added ${describeStops(context.stopsAdded)}` : null;
+            const removed = context.stopsRemoved.length ? `${added ? "no" : "No"} longer serving ${describeStops(context.stopsRemoved)}` : null;
+            notes.push([added, removed].filter(Boolean).join(' and ') + '.');
+        }
+        if (loop?.origin) {
+            notes.push(`Buses now start and end at ${loop.origin}. Departure times from there are unchanged.`);
+        } else if (loop) {
+            notes.push('Buses now return to their starting stop. Departure times from that stop are unchanged.');
+        }
+        for (const [type, note] of [['added', 'Schedule added.'], ['removed', 'Schedule removed.'], ['modified', 'Schedule changed.']]) {
+            if (!loop && context.scheduleChangeTypes.includes(type)) notes.push(note);
+        }
         const baseChanges = members.filter(member => member.base === 'routes');
         const baseFields = baseChanges.flatMap(member => member.change.fields);
-        const fieldLabels = { shortName: 'Route number changed.', color: 'Route color changed.', mode: 'Transport mode changed.' };
+        const fieldLabels = { shortName: 'Route number changed.', mode: 'Transport mode changed.' };
         const nameEdits = baseFields.filter(field => field.field === 'longName' && typeof field.before === 'string' && typeof field.after === 'string');
-        const languages = { en: 'English', ka: 'Georgian' };
-        for (const { language, before, after } of nameEdits) {
-            const label = languages[language] ? `${languages[language]} route name` : 'Route name';
-            notes.push(`${label} "${before}" → "${after}"`);
+        if (context.labelOnly) {
+            const languages = { en: 'English', ka: 'Georgian' };
+            for (const { language } of nameEdits) {
+                const label = languages[language] ? `${languages[language]} route` : 'Route';
+                notes.push(`${label} label updated.`);
+            }
+            if (!nameEdits.length) notes.push('Destination label updated.');
         }
         for (const field of baseFields) if (fieldLabels[field.field]) notes.push(fieldLabels[field.field]);
-        if (!stopNotes.length && baseChanges.length && !nameEdits.length && !baseFields.some(field => fieldLabels[field.field])) {
+        if (!notes.length && baseChanges.length && baseFields.some(field => !['longName', 'color', 'sourceRouteId'].includes(field.field))) {
             notes.push(primary.change.context?.description || 'Route information updated.');
         }
-        const detailMembers = members.filter(member => member.base === 'routes_details');
-        if (detailMembers.length && context.renameOnly) {
-            if (!nameEdits.length) notes.push('Destination label changed.');
-        } else if (detailMembers.length) {
-            notes.push(detailMembers.some(member => member.change.fields.some(field => field.field === 'patterns')) ? 'Route patterns updated.' : 'Stop details updated.');
-        }
-        const geometry = members.filter(member => member.base === 'polylines');
-        if (geometry.length) notes.push(`Geometry changed for ${geometry.length} ${geometry.length === 1 ? 'pattern' : 'patterns'}.`);
+        if (context.geometryChanged && !stopCount) notes.push('Route path changed.');
         context.changeNotes = [...new Set(notes)];
-        context.description = context.changeNotes.join(' ');
+        context.description = context.changeNotes.join(' ').replace(/\.$/, '');
         const status = baseChanges[0]?.change.status || 'modified';
-        const fieldsOf = key => members.flatMap(({ base, change }) => (change[key] || []).map(field => ({ ...field, sourceKind: base, sourceLabel: `${names[base]}${['polylines', 'schedules'].includes(base) ? ` · ${change.id.slice(id.length + 1)}` : ''}` })));
+
         routes.push({
             id, label: primary.change.label, status, context,
-            fields: fieldsOf('fields'), technicalFields: fieldsOf('technicalFields')
+            fields, technicalFields: fieldsOf('technicalFields')
         });
     }
     routes.sort((a, b) => order.compare(a.context?.route?.shortName || a.label, b.context?.route?.shortName || b.label) || order.compare(a.id, b.id));

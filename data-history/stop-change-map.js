@@ -1,13 +1,21 @@
 import { createChangeMap } from './change-map.js';
 import { CHANGE_COLORS, stopChangeFeatures } from './stop-change-features.js';
 
-export function mountStopChangeMap(container, message, changes, language, selectStop) {
+export function mountStopChangeMap(container, message, changes, language, selectStop, _geometryFile, _signal, updateLegend) {
     const features = stopChangeFeatures(changes);
     if (!features.points.features.length) { container.hidden = true; message.textContent = 'Locations are not available for these changes.'; return { destroy() {} }; }
+    updateLegend({
+        removedStop: features.points.features.some(stop => stop.properties.status === 'removed'),
+        addedStop: features.points.features.some(stop => stop.properties.status === 'added'),
+        movedStop: features.moves.features.length > 0
+    });
     const view = createChangeMap(container, message, language, features.points.features[0].geometry.coordinates);
     const { map } = view;
-    view.fit(features.points.features.map(feature => feature.geometry.coordinates));
-    message.textContent = `Showing ${changes.length - features.unavailable} changed stops${features.unavailable ? `; ${features.unavailable} without recorded locations` : ''}. Black markers show previous locations.`;
+    const fit = () => view.fit(features.points.features.map(feature => feature.geometry.coordinates));
+    fit();
+    message.textContent = features.unavailable
+        ? `Locations unavailable for ${features.unavailable} ${features.unavailable === 1 ? 'stop' : 'stops'}.`
+        : '';
     const color = ['match', ['get', 'status'], 'added', CHANGE_COLORS.added, 'removed', CHANGE_COLORS.removed, CHANGE_COLORS.modified];
     map.on('load', () => {
         map.addSource('stop-changes', { type: 'geojson', data: features.points });
@@ -33,5 +41,5 @@ export function mountStopChangeMap(container, message, changes, language, select
             view.showPopup(feature.geometry.coordinates, content);
         });
     });
-    return { destroy() { view.destroy(); } };
+    return { fit, destroy() { view.destroy(); } };
 }

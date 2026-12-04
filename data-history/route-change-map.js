@@ -3,9 +3,8 @@ import { ROUTE_LINE_LAYOUT, ROUTE_LINE_PAINT, ROUTE_STOP_PAINT } from '../src/ro
 import { createChangeMap } from './change-map.js';
 import { CHANGE_COLORS } from './stop-change-features.js';
 import { routeChangeFeatures } from './route-change-features.js';
-import { GEOMETRY_TOLERANCE_METERS } from './route-geometry-diff.js';
 const cache = new Map();
-export async function mountRouteChangeMap(container, message, changes, language, selectRoute, filename, signal) {
+export async function mountRouteChangeMap(container, message, changes, language, selectRoute, filename, signal, updateLegend) {
     if (!filename) { container.hidden = true; message.textContent = 'Route paths are not available for this saved update.'; return { destroy() {} }; }
     const paths = {};
     for (const file of Array.isArray(filename) ? filename : [filename]) {
@@ -66,13 +65,23 @@ export async function mountRouteChangeMap(container, message, changes, language,
         includeStopBounds = includeAllStops;
         const filter = features => features.filter(feature => !id || feature.properties.id === id);
         const features = filter(collection.features), highlights = filter(collection.highlights.features), stops = filter(collection.stops.features);
-        if (ready) for (const [source, data] of [['route-changes', features], ['geometry-changes', highlights], ['route-stop-changes', stops], ['route-stop-moves', filter(collection.moves.features)], ['route-all-stops', filter(collection.routeStops.features)]]) map.getSource(source).setData({ type: 'FeatureCollection', features: data });
+        const moves = filter(collection.moves.features);
+        updateLegend({
+            removedStop: stops.some(stop => stop.properties.status === 'removed'),
+            addedStop: stops.some(stop => stop.properties.status === 'added'),
+            movedStop: moves.length > 0,
+            removedSection: highlights.some(section => section.properties.status === 'removed'),
+            addedSection: highlights.some(section => section.properties.status === 'added')
+                || features.some(path => !path.properties.previous && path.properties.status === 'added')
+        });
+        if (ready) for (const [source, data] of [['route-changes', features], ['geometry-changes', highlights], ['route-stop-changes', stops], ['route-stop-moves', moves], ['route-all-stops', filter(collection.routeStops.features)]]) map.getSource(source).setData({ type: 'FeatureCollection', features: data });
         const lineCoordinates = features.flatMap(feature => feature.geometry.coordinates);
         view.fit(lineCoordinates.length && !includeAllStops ? lineCoordinates : [...lineCoordinates, ...stops.map(feature => feature.geometry.coordinates)], 15);
-        const extent = lineCoordinates.reduce((bounds, point) => [Math.min(bounds[0], point[0]), Math.min(bounds[1], point[1]), Math.max(bounds[2], point[0]), Math.max(bounds[3], point[1])], [Infinity, Infinity, -Infinity, -Infinity]);
-        const outside = !includeAllStops && lineCoordinates.length && stops.some(({ geometry: { coordinates: [lon, lat] } }) => lon < extent[0] || lat < extent[1] || lon > extent[2] || lat > extent[3]);
-        const count = new Set([...features, ...stops].map(feature => feature.properties.id)).size;
-        message.textContent = count ? `Showing ${count} changed ${count === 1 ? 'route' : 'routes'}. Green/red highlight added/removed stops and path sections. Blue stop markers joined by dashed lines show previous and updated stop locations; black markers show the previous location. Red dashes show removed path sections; route colors show retained alignment. Geometry shifts under ${GEOMETRY_TOLERANCE_METERS} m are not highlighted.${outside ? ' Some changed stops lie beyond the route paths; Fit all changes includes them.' : ''}${!id && collection.unavailable.length ? ` ${collection.unavailable.length} routes have no recorded geometry.` : ''}` : 'The selected route has no recorded geometry or changed stop locations.';
+        message.textContent = !features.length && !stops.length
+            ? 'No recorded route paths or changed stop locations are available.'
+            : !id && collection.unavailable.length
+                ? `Geometry unavailable for ${collection.unavailable.length} ${collection.unavailable.length === 1 ? 'route' : 'routes'}.`
+                : '';
     }
     function interaction(layer, kind) {
         map.on('mouseenter', layer, () => { map.getCanvas().style.cursor = 'pointer'; });
@@ -107,5 +116,5 @@ export async function mountRouteChangeMap(container, message, changes, language,
         ready = true; focus(selected, includeStopBounds);
     });
     focus();
-    return { focus, hasMovedStops: collection.moves.features.length > 0, fitMoves() { const moves = collection.moves.features.filter(feature => !selected || feature.properties.id === selected); if (moves.length) view.fit(moves.flatMap(feature => feature.geometry.coordinates), 18); }, fitAll() { focus(selected, true); }, fitRoute() { focus(selected); }, destroy() { view.destroy(); } };
+    return { focus, fit() { focus(selected, true); }, destroy() { view.destroy(); } };
 }

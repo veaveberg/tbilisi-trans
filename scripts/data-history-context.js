@@ -29,6 +29,17 @@ export function cityContext(dir, city, locale) {
 }
 const routeRef = route => ({ id: String(route.id), shortName: String(route.shortName || route.id), name: route.longName || '', mode: route.mode || '', color: route.color || '' });
 const stopRef = (id, primary, fallback) => ({ id, name: primary.stops.get(id)?.name || fallback.stops.get(id)?.name || id });
+function affectedStopRef(id, route, primary, fallback) {
+    const stop = stopRef(id, primary, fallback);
+    const patterns = route.patterns || [];
+    const entries = Array.isArray(route._stopsOfPatterns) ? route._stopsOfPatterns : [];
+    const suffixes = entries.filter(entry => String(entry?.stop?.id) === id)
+        .flatMap(entry => entry.patternSuffixes || []);
+    const matchingPatterns = patterns.filter(pattern => suffixes.includes(pattern.patternSuffix));
+    const directions = [...new Set(matchingPatterns.map(pattern => pattern.headsign).filter(label => typeof label === 'string' && label.trim()))];
+    if (directions.length) stop.directions = directions;
+    return stop;
+}
 function movement(old, current) {
     if (![old?.lat, old?.lon, current?.lat, current?.lon].every(value => typeof value === 'number' && Number.isFinite(value))) return null;
     const radians = degrees => degrees * Math.PI / 180;
@@ -98,8 +109,8 @@ export function enrichChanges(groups, before, after, aliases = new Map()) {
                     const oldIds = routeStopIds(old), newIds = routeStopIds(current);
                     // Only claim route membership changes when both snapshots know the route.
                     if (old && current) {
-                        context.stopsAdded = [...newIds].filter(id => !oldIds.has(id)).map(id => stopRef(id, next, previous));
-                        context.stopsRemoved = [...oldIds].filter(id => !newIds.has(id)).map(id => stopRef(id, previous, next));
+                        context.stopsAdded = [...newIds].filter(id => !oldIds.has(id)).map(id => affectedStopRef(id, current, next, previous));
+                        context.stopsRemoved = [...oldIds].filter(id => !newIds.has(id)).map(id => affectedStopRef(id, old, previous, next));
                     }
                     if (change.status === 'added') context.description = `Route added${route?.longName ? `: ${route.longName}` : ''}.`;
                     else if (change.status === 'removed') context.description = 'Route removed from the saved data.';

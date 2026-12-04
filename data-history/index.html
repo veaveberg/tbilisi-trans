@@ -15,7 +15,8 @@ try {
 <main>
 <header><a class="back" href="../" aria-label="Back to app"><span class="back-chevron" aria-hidden="true"></span>Back</a><h1>Changes history</h1></header>
 <nav aria-label="Filter by city" id="cities"></nav>
-<div class="tools"><label>Find a route or stop<input type="search" id="search" placeholder="Name, route number, or ID"></label><label>Data type<select id="kind"><option value="">All data</option><option value="stops">Stops</option><option value="routes">Routes</option></select></label></div>
+<div class="tools"><label>Find a route or stop<input type="search" id="search" placeholder="Name, route number, or ID"></label><label>Data type<select id="kind"><option value="">All data</option><option value="stops">Stops</option><option value="routes">Routes</option></select></label>
+<label class="technical-filter"><input type="checkbox" id="show-technical" autocomplete="off">Show technical changes</label></div>
 <div id="status" role="status">Loading history…</div><section id="timeline" aria-label="Update history"></section>
 <footer>Historical entries compare saved snapshots. Missing files are excluded from comparisons. Large values show a summary and fingerprint; identical fingerprints mean identical values.</footer>
 </main>

@@ -232,7 +232,10 @@ try {
     const unified = combined[0].changes[0];
     assert.equal(unified.status, 'modified', 'Adding a geometry pattern must not turn an existing route into an added route');
     assert.equal(unified.context.stopsAdded.length, 1);
-    assert.match(unified.context.description, /1 stop added.*Route patterns updated.*Geometry changed for 2 patterns/);
+    assert.equal(unified.context.changeNotes[0], 'Added First.');
+    assert.equal(unified.context.changeNotes[1], 'Schedule changed.');
+    assert.doesNotMatch(unified.context.description, /Route patterns|Geometry changed|Stop details/);
+    assert.equal(unified.context.labelOnly, false);
     assert.deepEqual(unified.context.relatedChanges, []);
     assert.equal(unified.context.scheduleChanged, true);
     assert.equal(unified.context.geometryChanged, true);
@@ -400,7 +403,7 @@ try {
     const changes = compareRecords(old, renamed, { routeDetails: true });
     assert.equal(changes[0].fields[0].semantic, 'rename');
     changes[0].context = { route: { id: 'r', shortName: '401' } };
-    assert.equal(combineRouteGroups([{ kind: 'routes_details_en', changes }], 'en')[0].changes[0].context.renameOnly, true);
+    assert.equal(combineRouteGroups([{ kind: 'routes_details_en', changes }], 'en')[0].changes[0].context.labelOnly, true);
     console.log('Pattern-code replacements suppressed across details, paths and schedules; real changes and rename classification preserved.');
 }
 

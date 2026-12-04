@@ -31,6 +31,33 @@ export function summarizeSchedule(field) {
         groups: [...groups.values()].map(group => ({ ...group, label: dayLabel(group.days) })) };
 }
 
+// Match a two-direction service consolidated into a loop only when the route
+// patterns establish the topology and the surviving terminal keeps its timetable.
+export function loopScheduleComparison(fields) {
+    const schedules = fields.filter(field => field.sourceKind === 'schedules');
+    if (schedules.length !== 2) return null;
+    const removed = schedules.find(field => field.before?.length && field.after === null);
+    const updated = schedules.find(field => field.before?.length && field.after?.length);
+    if (!removed || !updated) return null;
+    const start = removed.before[0]?.firstStop?.id;
+    const opposite = updated.before[0]?.firstStop?.id;
+    if (!start || !opposite || start === opposite) return null;
+    const startsAt = (services, id) => Array.isArray(services) && services.every(service => service.firstStop?.id === id);
+    if (!startsAt(removed.before, start) || !startsAt(updated.before, opposite) || !startsAt(updated.after, start)) return null;
+
+    const connects = (patterns, from, to) => patterns.some(pattern => pattern.firstStop?.id === from && pattern.lastStop?.id === to);
+    const merged = fields.some(field => field.field === 'patterns' && Array.isArray(field.before) && field.before.length === 2
+        && Array.isArray(field.after) && field.after.length === 1
+        && connects(field.before, start, opposite) && connects(field.before, opposite, start) && connects(field.after, start, start));
+    if (!merged) return null;
+
+    const comparison = { ...updated, before: removed.before };
+    if (![...comparison.before, ...comparison.after].every(service => Array.isArray(service.firstStop?.departureTimes) && service.firstStop.departureTimes.length)) return null;
+    const summary = summarizeSchedule(comparison);
+    if (!summary || summary.groups.some(day => !day.before || !day.after || JSON.stringify(day.before.times) !== JSON.stringify(day.after.times))) return null;
+    return { comparison, origin: summary.origin };
+}
+
 export function scheduleTimeRows(before, after) {
     if (!Array.isArray(before) || !Array.isArray(after)) return null;
     const counts = values => {
