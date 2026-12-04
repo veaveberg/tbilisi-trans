@@ -44,15 +44,26 @@ export function combineRouteGroups(groups, locale) {
         const stopNotes = [countStops('stopsAdded', 'added'), countStops('stopsRemoved', 'removed')].filter(Boolean);
         if (stopNotes.length) notes.push(`${stopNotes.join(', ')}.`);
         const baseChanges = members.filter(member => member.base === 'routes');
-        if (!stopNotes.length && baseChanges.length) notes.push(primary.change.context?.description || 'Route information updated.');
+        const baseFields = baseChanges.flatMap(member => member.change.fields);
+        const fieldLabels = { shortName: 'Route number changed.', color: 'Route color changed.', mode: 'Transport mode changed.' };
+        const nameEdits = baseFields.filter(field => field.field === 'longName' && typeof field.before === 'string' && typeof field.after === 'string');
+        const languages = { en: 'English', ka: 'Georgian' };
+        for (const { language, before, after } of nameEdits) {
+            const label = languages[language] ? `${languages[language]} route name` : 'Route name';
+            notes.push(`${label} "${before}" → "${after}"`);
+        }
+        for (const field of baseFields) if (fieldLabels[field.field]) notes.push(fieldLabels[field.field]);
+        if (!stopNotes.length && baseChanges.length && !nameEdits.length && !baseFields.some(field => fieldLabels[field.field])) {
+            notes.push(primary.change.context?.description || 'Route information updated.');
+        }
         const detailMembers = members.filter(member => member.base === 'routes_details');
-        if (detailMembers.length && context.renameOnly) notes.push('Destination label changed.');
-        else if (detailMembers.length) notes.push(detailMembers.some(member => member.change.fields.some(field => field.field === 'patterns')) ? 'Route patterns updated.' : 'Stop details updated.');
+        if (detailMembers.length && context.renameOnly) {
+            if (!nameEdits.length) notes.push('Destination label changed.');
+        } else if (detailMembers.length) {
+            notes.push(detailMembers.some(member => member.change.fields.some(field => field.field === 'patterns')) ? 'Route patterns updated.' : 'Stop details updated.');
+        }
         const geometry = members.filter(member => member.base === 'polylines');
         if (geometry.length) notes.push(`Geometry changed for ${geometry.length} ${geometry.length === 1 ? 'pattern' : 'patterns'}.`);
-        // Metadata changes remain visible even when stop membership also changed.
-        const fieldLabels = { shortName: 'Route number changed.', longName: 'Route name changed.', color: 'Route color changed.', mode: 'Transport mode changed.' };
-        for (const field of baseChanges.flatMap(member => member.change.fields)) if (fieldLabels[field.field]) notes.push(fieldLabels[field.field]);
         context.changeNotes = [...new Set(notes)];
         context.description = context.changeNotes.join(' ');
         const status = baseChanges[0]?.change.status || 'modified';

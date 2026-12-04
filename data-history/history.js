@@ -66,12 +66,14 @@ function describeChange(change) {
     return block;
 }
 
+const affectsRouteTrajectory = change => change.status === 'added' || change.status === 'removed' || change.context?.geometryChanged;
+
 function changeMapPanel(group, section, records, geometryFile, collapsible = true) {
     const routes = group.kind.startsWith('routes_');
     const label = routes ? 'routes' : 'stops';
     const panel = element(collapsible ? 'details' : 'div', undefined, 'stop-map-view');
     if (collapsible) {
-        panel.open = !(routes && group.changes.every(change => change.context?.scheduleChanged && !change.context?.serviceChanged));
+        panel.open = !routes || group.changes.some(affectsRouteTrajectory);
         panel.append(element('summary', `Map of changed ${label}`));
     }
     const legend = element('div', undefined, 'map-legend');
@@ -286,7 +288,7 @@ function renderDetails(body, entry) {
         heading.append(headingContent);
         section.append(heading); body.append(section);
         if (routeSection) {
-            const mappable = group.changes.filter(change => change.status === 'added' || change.status === 'removed' || change.context.geometryChanged);
+            const mappable = group.changes.filter(affectsRouteTrajectory);
             if (mappable.length) {
                 const mapButton = element('button', 'Map', 'routes-map-button');
                 mapButton.type = 'button';
@@ -321,11 +323,15 @@ function renderDetails(body, entry) {
                     if (change.context?.[key]?.length) record.append(element('div', `${label}: ${change.context[key].map(stop => stop.name).join('; ')}`, 'stop-membership'));
                 }
                 appendScheduleChanges(record, change.fields);
-                appendFieldValues(record, change.fields.filter(field => field.sourceKind !== 'schedules'));
-                if (change.technicalFields?.length) {
+                const rawFields = change.fields.filter(field => field.sourceKind !== 'schedules' || !summarizeSchedule(field)?.groups.length);
+                if (!routeSection) appendFieldValues(record, rawFields);
+                const technicalFields = [...(routeSection ? rawFields : []), ...(change.technicalFields || [])];
+                if (technicalFields.length) {
                     const technical = element('details', undefined, 'technical-details');
-                    technical.append(element('summary', 'Technical details, excluded from change counts'));
-                    appendFieldValues(technical, change.technicalFields);
+                    technical.append(element('summary', 'Technical details'));
+                    technical.addEventListener('toggle', () => {
+                        if (technical.open && technical.childElementCount === 1) appendFieldValues(technical, technicalFields);
+                    });
                     record.append(technical);
                 }
             });
