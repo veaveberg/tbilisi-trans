@@ -213,7 +213,16 @@ function routePlaque(route, interactive = false) {
 }
 function routeSummary(changes, onSelect) {
     const row = element('div', undefined, 'route-summary');
-    const groups = [['Added', change => change.context.serviceChanged && change.status === 'added'], ['Cancelled', change => change.context.serviceChanged && change.status === 'removed'], ['Changed', change => change.context.serviceChanged && change.status === 'modified' && !change.context.renameOnly], ['Renamed', change => change.context.renameOnly], ['Only schedule changed for', change => change.context.scheduleChanged && !change.context.serviceChanged]];
+    const scheduleOnly = type => change => !change.context.serviceChanged && change.context.scheduleChangeTypes.includes(type);
+    const groups = [
+        ['Added', change => change.context.serviceChanged && change.status === 'added'],
+        ['Cancelled', change => change.context.serviceChanged && change.status === 'removed'],
+        ['Changed', change => change.context.serviceChanged && change.status === 'modified' && !change.context.renameOnly],
+        ['Renamed', change => change.context.renameOnly],
+        ['Schedule added for', scheduleOnly('added')],
+        ['Schedule removed for', scheduleOnly('removed')],
+        ['Only schedule changed for', scheduleOnly('modified')]
+    ];
     for (const [label, matches] of groups) {
         const routes = changes.filter(matches);
         if (!routes.length) continue;
@@ -266,10 +275,10 @@ function renderDetails(body, entry) {
         const records = new Map();
         const toggleRoute = (id, panels) => {
             const target = records.get(id);
-            const open = !target.open;
+            const open = !target.open || target.parentElement !== panels;
             if (open) panels.append(target);
             for (const [routeId, record] of records) record.open = open && routeId === id;
-            for (const plaque of section.querySelectorAll('button[data-route-id]')) plaque.setAttribute('aria-expanded', String(open && plaque.dataset.routeId === id));
+            for (const plaque of section.querySelectorAll('button[data-route-id]')) plaque.setAttribute('aria-expanded', String(open && plaque.dataset.routeId === id && plaque.closest('.route-summary-block')?.contains(target)));
         };
         const headingContent = element('h3', undefined, 'group-heading-content');
         headingContent.append(element('span', kindNames[base]));

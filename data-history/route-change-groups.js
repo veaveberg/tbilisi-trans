@@ -1,4 +1,5 @@
 import { combineLocalizedGroups } from './localized-change-groups.js';
+import { summarizeSchedule } from './schedule-summary.js';
 const routeKinds = new Set(['routes', 'routes_details', 'polylines', 'schedules']);
 const names = { routes: 'Route', routes_details: 'Route details', polylines: 'Geometry', schedules: 'Schedule' };
 const order = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
@@ -22,11 +23,20 @@ export function combineRouteGroups(groups, locale) {
         const context = { ...primary.change.context };
         context.relatedChanges = [...new Set(members.flatMap(member => member.change.context?.relatedChanges || []))].filter(kind => !routeKinds.has(kind));
         context.serviceChanged = members.some(member => member.base !== 'schedules');
-        context.scheduleChanged = members.some(member => member.base === 'schedules');
+        const schedules = members.filter(member => member.base === 'schedules');
+        context.scheduleChanged = schedules.length > 0;
+        context.scheduleChangeTypes = [...new Set(schedules.flatMap(({ change }) => {
+            const days = change.fields.flatMap(field => summarizeSchedule(field)?.groups || []);
+            return days.length
+                ? days.map(day => day.before === null ? 'added' : day.after === null ? 'removed' : 'modified')
+                : [change.status];
+        }))];
         context.geometryChanged = members.some(member => member.base === 'polylines');
         context.renameOnly = context.serviceChanged && members.filter(member => member.base !== 'schedules').every(({ base, change }) => change.status === 'modified' && change.fields.every(field => (base === 'routes' && ['longName', 'shortName'].includes(field.field)) || field.semantic === 'rename'));
         const notes = [];
-        if (context.scheduleChanged) notes.push('Schedule changed.');
+        for (const [type, note] of [['added', 'Schedule added.'], ['removed', 'Schedule removed.'], ['modified', 'Schedule changed.']]) {
+            if (context.scheduleChangeTypes.includes(type)) notes.push(note);
+        }
         for (const key of ['stopsAdded', 'stopsRemoved']) {
             context[key] = [...new Map(members.flatMap(member => member.change.context?.[key] || []).map(stop => [stop.id, stop])).values()];
         }
