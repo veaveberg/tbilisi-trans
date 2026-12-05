@@ -2,6 +2,7 @@ import { loopScheduleComparison, summarizeSchedule, scheduleTimeRows } from './s
 import './appearance.js';
 import { dailyChanges, dayLabel } from './daily-changes.js';
 import { affectedStopName, combineRouteGroups, inlineStopLimit } from './route-change-groups.js';
+import { matchesChangeSearch } from './change-search.js';
 import { CHANGE_COLORS } from './stop-change-features.js';
 const cityNames = { tbilisi: 'Tbilisi', rustavi: 'Rustavi', kutaisi: 'Kutaisi', batumi: 'Batumi' };
 const kindNames = { stops: 'Stops', routes: 'Routes', routes_details: 'Route details', schedules: 'Schedules', polylines: 'Geometry' };
@@ -27,7 +28,7 @@ function selectedGroups(entry) {
         return (!language || language === displayLanguage) && (!kind.value || base === kind.value);
     }).map(group => ({ ...group, changes: group.changes.filter(change => {
         if (!showTechnical.checked && change.context?.labelOnly) return false;
-        return !query || `${change.id} ${change.label} ${JSON.stringify(change.fields)} ${JSON.stringify(change.context || {})}`.toLowerCase().includes(query);
+        return matchesChangeSearch(change, query, showTechnical.checked);
     }).sort((a, b) => changeOrder.compare(a.context?.route?.shortName || a.label.replace(/^Route /, ''), b.context?.route?.shortName || b.label.replace(/^Route /, '')) || changeOrder.compare(a.id, b.id)) })).filter(group => group.changes.length);
 }
 async function load(id) {
@@ -385,8 +386,10 @@ function renderDetails(body, entry) {
                 if (name) title.append(element('span', name));
                 record.append(title);
                 if (description) record.append(description);
-                const view = changeMapPanel({ ...group, changes: [change] }, record, records, entry.routeGeometryFile);
-                record.append(view.panel); view.attach();
+                if (!change.context?.routeCoverageMissing || change.context.geometryChanged) {
+                    const view = changeMapPanel({ ...group, changes: [change] }, record, records, entry.routeGeometryFile);
+                    record.append(view.panel); view.attach();
+                }
             } else {
                 summary.append(element('span', `${change.status[0].toUpperCase()}${change.status.slice(1)} · ${change.label}`, change.status), element('span', `  ${change.id}`, 'id'));
                 if (description) summary.append(description);

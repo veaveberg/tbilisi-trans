@@ -449,3 +449,39 @@ try {
     assert.equal(scheduleTimeRows(['8:00', '8:00'], ['8:00'])[0].departures.filter(time => time.status === 'removed').length, 1);
     console.log('Full timetables highlight added/removed departures and normalize midnight without losing duplicate trips.');
 }
+
+{
+    const { matchesChangeSearch } = await import('../data-history/change-search.js');
+    const unrelated = {
+        id: 'r326', label: 'Route 326',
+        fields: [{ after: [{ timetableFingerprint: '453c1da99f2ef863' }] }],
+        context: { route: { shortName: '326', name: 'Station Square' }, stopsAdded: [{ name: 'Public Service Hall' }] }
+    };
+    assert.equal(matchesChangeSearch(unrelated, '453'), false);
+    assert.equal(matchesChangeSearch(unrelated, '453', true), false);
+    assert.equal(matchesChangeSearch(unrelated, '326'), true);
+    assert.equal(matchesChangeSearch(unrelated, 'public service hall'), true);
+    assert.equal(matchesChangeSearch(unrelated, 'station square'), true);
+    console.log('History search matches rider-facing names and route numbers without matching fingerprints.');
+}
+
+{
+    const { combineRouteGroups } = await import('../data-history/route-change-groups.js');
+    const route = { id: 'r469', shortName: '469' };
+    const missing = (id, field, before, status, context = {}) => ({
+        id, label: 'Route 469', status, fields: [{ field, before, after: null }],
+        context: { route, entityBefore: true, entityAfter: true, ...context }
+    });
+    const groups = [
+        { kind: 'routes_en', changes: [missing(route.id, 'stops', ['s1'], 'modified', { stopsRemoved: [{ id: 's1', name: 'Stop' }] })] },
+        { kind: 'schedules', changes: [missing('r469_1', 'Record', [], 'removed')] },
+        { kind: 'polylines', changes: [missing('r469_1', 'Record', {}, 'removed')] }
+    ];
+    const [change] = combineRouteGroups(groups, 'en')[0].changes;
+    assert.equal(change.context.description, 'Route 469 is still listed, but stop and timetable data is missing in this snapshot');
+    assert.deepEqual(change.context.stopsRemoved, []);
+    assert.deepEqual(change.context.scheduleChangeTypes, []);
+    assert.equal(change.context.geometryChanged, false);
+    assert.deepEqual(change.technicalFields.map(field => field.sourceKind), ['schedules', 'polylines', 'routes']);
+    console.log('Missing route coverage stays visible without false stop, schedule, or path removals.');
+}

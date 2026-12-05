@@ -29,10 +29,19 @@ export function combineRouteGroups(groups, locale) {
         const context = { ...primary.change.context };
         context.relatedChanges = [...new Set(members.flatMap(member => member.change.context?.relatedChanges || []))].filter(kind => !routeKinds.has(kind));
         context.serviceChanged = members.some(member => member.base !== 'schedules');
-        const fieldsOf = key => members.flatMap(({ base, change }) => (change[key] || []).map(field => ({ ...field, sourceKind: base, sourceLabel: `${names[base]}${['polylines', 'schedules'].includes(base) ? ` · ${change.id.slice(id.length + 1)}` : ''}` })));
-        const fields = fieldsOf('fields');
+        const missingStops = members.some(({ base, change }) => base === 'routes' && change.status === 'modified'
+            && change.context?.entityAfter !== false && change.fields.some(field => field.field === 'stops' && field.before !== null && field.after === null));
+        const isMissingRecord = ({ base, change }) => missingStops && base !== 'routes' && change.status === 'removed';
+        const comparable = members.filter(member => !isMissingRecord(member));
+        const fieldsOf = (key, source = comparable) => source.flatMap(({ base, change }) => (change[key] || []).map(field => ({ ...field, sourceKind: base, sourceLabel: `${names[base]}${['polylines', 'schedules'].includes(base) ? ` · ${change.id.slice(id.length + 1)}` : ''}` })));
+        const fields = fieldsOf('fields').filter(field => !(missingStops && field.sourceKind === 'routes' && field.field === 'stops' && field.after === null));
+        const missingFields = missingStops ? [
+            ...fieldsOf('fields', members.filter(isMissingRecord)),
+            ...fieldsOf('fields').filter(field => field.sourceKind === 'routes' && field.field === 'stops' && field.after === null)
+        ] : [];
         const loop = loopScheduleComparison(fields);
-        const schedules = members.filter(member => member.base === 'schedules');
+        const schedules = comparable.filter(member => member.base === 'schedules');
+        context.routeCoverageMissing = missingStops;
         context.scheduleChanged = schedules.length > 0;
         context.scheduleChangeTypes = loop ? ['modified'] : [...new Set(schedules.flatMap(({ change }) => {
             const days = change.fields.flatMap(field => summarizeSchedule(field)?.groups || []);
@@ -40,7 +49,7 @@ export function combineRouteGroups(groups, locale) {
                 ? days.map(day => day.before === null ? 'added' : day.after === null ? 'removed' : 'modified')
                 : [change.status];
         }))];
-        context.geometryChanged = members.some(member => member.base === 'polylines');
+        context.geometryChanged = comparable.some(member => member.base === 'polylines');
         for (const key of ['stopsAdded', 'stopsRemoved']) {
             const stops = new Map();
             for (const { change } of members) for (const stop of change.context?.[key] || []) {
@@ -48,13 +57,17 @@ export function combineRouteGroups(groups, locale) {
                 const directions = [...new Set([...(previous?.directions || []), ...(stop.directions || [])])];
                 stops.set(stop.id, { ...stop, ...(directions.length ? { directions } : {}) });
             }
-            context[key] = [...stops.values()];
+            context[key] = missingStops ? [] : [...stops.values()];
         }
         const stopCount = context.stopsAdded.length + context.stopsRemoved.length;
         context.labelOnly = context.serviceChanged && !context.scheduleChanged && !context.geometryChanged && !stopCount
             && members.every(({ base, change }) => change.status === 'modified' && change.fields.length
                 && change.fields.every(field => (base === 'routes' && field.field === 'longName' && typeof field.before === 'string' && typeof field.after === 'string') || field.semantic === 'rename'));
         const notes = [];
+        if (missingStops) {
+            const missingTimetable = members.some(member => member.base === 'schedules' && isMissingRecord(member)) && schedules.length === 0;
+            notes.push(`${primary.change.label} is still listed, but ${missingTimetable ? 'stop and timetable data is' : 'stop data is'} missing in this snapshot.`);
+        }
         if (stopCount) {
             const describeStops = stops => stopCount <= inlineStopLimit
                 ? stopList.format(stops.map(affectedStopName))
@@ -94,7 +107,7 @@ export function combineRouteGroups(groups, locale) {
 
         routes.push({
             id, label: primary.change.label, status, context,
-            fields, technicalFields: fieldsOf('technicalFields')
+            fields, technicalFields: [...fieldsOf('technicalFields', members), ...missingFields]
         });
     }
     routes.sort((a, b) => order.compare(a.context?.route?.shortName || a.label, b.context?.route?.shortName || b.label) || order.compare(a.id, b.id));

@@ -108,7 +108,7 @@ export function enrichChanges(groups, before, after, aliases = new Map()) {
                 if (base === 'routes' || base === 'routes_details') {
                     const oldIds = routeStopIds(old), newIds = routeStopIds(current);
                     // Only claim route membership changes when both snapshots know the route.
-                    if (old && current) {
+                    if (Array.isArray(old?.stops) && Array.isArray(current?.stops)) {
                         context.stopsAdded = [...newIds].filter(id => !oldIds.has(id)).map(id => affectedStopRef(id, current, next, previous));
                         context.stopsRemoved = [...oldIds].filter(id => !newIds.has(id)).map(id => affectedStopRef(id, old, previous, next));
                     }
