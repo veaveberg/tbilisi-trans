@@ -96,7 +96,7 @@
   },
   "1:minibusR1117": {
     "shortName": "401",
-    "longName": "მ/ს სახელმწიფო უნივერსიტეტი - იოსელიანის IV შესახვევი",
+    "longName": "იოსელიანის IV შეს. - მ/ს \"სახელმწიფო უნივერსიტეტი\"",
     "mode": "BUS",
     "source": "tbilisi",
     "firstDeparture": 390,
@@ -2626,7 +2626,7 @@
   },
   "1:minibusR12977": {
     "shortName": "525",
-    "longName": "მ/ს \"ავლაბარი\" - მახათას მთა",
+    "longName": "მ/ს ავლაბარი - მახათას მთა",
     "mode": "BUS",
     "source": "tbilisi",
     "firstDeparture": 420,
@@ -4595,7 +4595,7 @@
     "mode": "BUS",
     "source": "tbilisi",
     "firstDeparture": 420,
-    "lastDeparture": 1369,
+    "lastDeparture": 1378,
     "pattern": [
       {
         "start": 7,
