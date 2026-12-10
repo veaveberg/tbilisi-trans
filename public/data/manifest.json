@@ -1,8 +1,8 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-09T02:05:08.441Z",
-  "baseDatasetVersion": "261209-0605",
-  "correctionsVersion": "261209-0605",
+  "generatedAt": "2026-12-10T02:04:14.783Z",
+  "baseDatasetVersion": "261210-0604",
+  "correctionsVersion": "261210-0604",
   "minAppVersion": "26.5.3",
   "files": {
     "tbilisi_stops_en.json": {
@@ -39,7 +39,7 @@
     },
     "tbilisi_routes_details_en.json": {
       "category": "base",
-      "sha256": "d970aae5687c0fc1af51daf4180066f04a1a2326a19f5273adc2626eb83de57c",
+      "sha256": "3e10023b34d7370eeada821a4daa2d325ede2df1736f72b1bafb2379a58ad3ed",
       "size": 1967089,
       "url": "tbilisi_routes_details_en.json",
       "source": "tbilisi",
@@ -47,7 +47,7 @@
     },
     "tbilisi_routes_details_ka.json": {
       "category": "base",
-      "sha256": "fd438182acc3698bc9aad97f257740c669932c67228e7c137af39a0fedc72dd8",
+      "sha256": "0bc2d5c1c2382f0108b6e86d3b567ccaf91686a0f5f3ad89fc2e3efd39b50c4c",
       "size": 2417068,
       "url": "tbilisi_routes_details_ka.json",
       "source": "tbilisi",
@@ -62,8 +62,8 @@
     },
     "tbilisi_schedules.json": {
       "category": "base",
-      "sha256": "4455e5f1c73cae48d6831fc59578b6a1da05986aeec81821aa50522cef5d44f1",
-      "size": 13928048,
+      "sha256": "4247425b000ff2637feafe1dd26d5ea558494d4da2cf649dfec087ab45dd8fa2",
+      "size": 13851230,
       "url": "tbilisi_schedules.json",
       "source": "tbilisi"
     },
@@ -101,7 +101,7 @@
     },
     "rustavi_routes_details_en.json": {
       "category": "base",
-      "sha256": "ec4b289321dbf0e3533900e38d2fdec595207a159c9f9b2c68e1a6feca1671fc",
+      "sha256": "325e0c24b67b8f075bb9b262f4d40491b2da30f7c7107acb90d48facfdad851e",
       "size": 145282,
       "url": "rustavi_routes_details_en.json",
       "source": "rustavi",
@@ -124,7 +124,7 @@
     },
     "rustavi_schedules.json": {
       "category": "base",
-      "sha256": "26c2560fd5456f9e0c2ccdf7cf07af953cd953ab11a8444acadee0349aa8001c",
+      "sha256": "7adaf751edadab2194c3ef35c8588434a5d00ff327cffde4183c8f3476071c41",
       "size": 577930,
       "url": "rustavi_schedules.json",
       "source": "rustavi"
@@ -248,7 +248,7 @@
     },
     "batumi_schedules.json": {
       "category": "base",
-      "sha256": "1eb60e410090bf5b7f9719f4999f06e358930f71313bb21b9ad1e2ffcf253a80",
+      "sha256": "2584b68719cadce82ea3423a9f6455f942ae68803a8cc499472a08f68d53ddab",
       "size": 688160,
       "url": "batumi_schedules.json",
       "source": "batumi"
