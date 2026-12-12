@@ -8360,11 +8360,11 @@
     "mode": "BUS",
     "source": "rustavi",
     "firstDeparture": 392,
-    "lastDeparture": 1372,
+    "lastDeparture": 52,
     "pattern": [
       {
         "start": 6,
-        "end": 23,
+        "end": 1,
         "interval": 20
       }
     ]
@@ -8375,11 +8375,11 @@
     "mode": "BUS",
     "source": "rustavi",
     "firstDeparture": 375,
-    "lastDeparture": 1395,
+    "lastDeparture": 55,
     "pattern": [
       {
         "start": 6,
-        "end": 23,
+        "end": 1,
         "interval": 20
       }
     ]
@@ -8444,6 +8444,21 @@
       }
     ]
   },
+  "1:R12237": {
+    "shortName": "10",
+    "longName": "Rustavi Cemetery",
+    "mode": "BUS",
+    "source": "rustavi",
+    "firstDeparture": 540,
+    "lastDeparture": 960,
+    "pattern": [
+      {
+        "start": 9,
+        "end": 16,
+        "interval": 60
+      }
+    ]
+  },
   "1:R15903": {
     "shortName": "22",
     "longName": "რუსთავი-თბილისი(დიდუბე)",
@@ -8486,6 +8501,41 @@
         "start": 8,
         "end": 1,
         "interval": 18
+      }
+    ]
+  },
+  "1:R24956": {
+    "shortName": "10ა",
+    "longName": "Rustavi Cemetery",
+    "mode": "BUS",
+    "source": "rustavi",
+    "firstDeparture": 559,
+    "lastDeparture": 959,
+    "pattern": [
+      {
+        "start": 9,
+        "end": 11,
+        "interval": 100
+      },
+      {
+        "start": 11,
+        "end": 12,
+        "gap": true
+      },
+      {
+        "start": 12,
+        "end": 13,
+        "interval": 100
+      },
+      {
+        "start": 13,
+        "end": 14,
+        "gap": true
+      },
+      {
+        "start": 14,
+        "end": 15,
+        "interval": 100
       }
     ]
   },
@@ -9016,7 +9066,7 @@
   },
   "b5ed2bd4f657784b5a98a8c7e": {
     "shortName": "2",
-    "longName": "Adlia street  № – Akhalsheni",
+    "longName": "Adlia street  № – 1973 ახალშენი ფერისცვალების ეკლესია",
     "mode": "BUS",
     "source": "batumi",
     "firstDeparture": 405,
@@ -9031,7 +9081,7 @@
   },
   "b5ed6077c340f60873ff9e1be": {
     "shortName": "2A",
-    "longName": "Akhalsheni – Adlia street  №",
+    "longName": "1973 ახალშენი ფერისცვალების ეკლესია – Adlia street  №",
     "mode": "BUS",
     "source": "batumi",
     "firstDeparture": 422,
@@ -9046,7 +9096,7 @@
   },
   "b5ed60865340f60873ff9e1bf": {
     "shortName": "3",
-    "longName": "Abkhazeti Street №9 – endstop route 3",
+    "longName": "Abkhazeti Street №9 – 1026 ლეხ და მარია კაჩინსკების ქუჩა,",
     "mode": "BUS",
     "source": "batumi",
     "firstDeparture": 415,
