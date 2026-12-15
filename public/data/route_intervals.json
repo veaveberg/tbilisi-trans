@@ -8360,11 +8360,11 @@
     "mode": "BUS",
     "source": "rustavi",
     "firstDeparture": 392,
-    "lastDeparture": 52,
+    "lastDeparture": 1372,
     "pattern": [
       {
         "start": 6,
-        "end": 1,
+        "end": 23,
         "interval": 20
       }
     ]
@@ -8375,11 +8375,11 @@
     "mode": "BUS",
     "source": "rustavi",
     "firstDeparture": 375,
-    "lastDeparture": 55,
+    "lastDeparture": 1395,
     "pattern": [
       {
         "start": 6,
-        "end": 1,
+        "end": 23,
         "interval": 20
       }
     ]
