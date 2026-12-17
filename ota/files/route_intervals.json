@@ -6160,17 +6160,17 @@
     "mode": "BUS",
     "source": "tbilisi",
     "firstDeparture": 390,
-    "lastDeparture": 1374,
+    "lastDeparture": 1371,
     "pattern": [
       {
         "start": 6,
         "end": 22,
-        "interval": 12
+        "interval": 9
       },
       {
         "start": 22,
         "end": 23,
-        "interval": 24
+        "interval": 18
       }
     ]
   },
@@ -6505,17 +6505,12 @@
       {
         "start": 7,
         "end": 21,
-        "interval": 12
+        "interval": 10
       },
       {
         "start": 21,
-        "end": 22,
-        "interval": 18
-      },
-      {
-        "start": 22,
         "end": 23,
-        "interval": 36
+        "interval": 18
       }
     ]
   },
@@ -6595,7 +6590,7 @@
       {
         "start": 6,
         "end": 23,
-        "interval": 25
+        "interval": 20
       }
     ]
   },
@@ -7565,17 +7560,17 @@
     "mode": "BUS",
     "source": "tbilisi",
     "firstDeparture": 420,
-    "lastDeparture": 1392,
+    "lastDeparture": 1386,
     "pattern": [
       {
         "start": 7,
         "end": 22,
-        "interval": 18
+        "interval": 14
       },
       {
         "start": 22,
         "end": 23,
-        "interval": 36
+        "interval": 28
       }
     ]
   },
