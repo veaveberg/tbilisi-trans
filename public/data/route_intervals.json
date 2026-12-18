@@ -6499,8 +6499,8 @@
     "longName": "Vashlijvari Settlement - Station Square",
     "mode": "BUS",
     "source": "tbilisi",
-    "firstDeparture": 420,
-    "lastDeparture": 1368,
+    "firstDeparture": 423,
+    "lastDeparture": 1371,
     "pattern": [
       {
         "start": 7,
