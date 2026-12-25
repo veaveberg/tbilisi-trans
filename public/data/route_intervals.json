@@ -4591,7 +4591,7 @@
   },
   "1:minibusR25311": {
     "shortName": "547",
-    "longName": "ისთ ფოინთი - ბარათაშვილის ქ.",
+    "longName": "ისთ პოინთი - ბარათაშვილის ქ.",
     "mode": "BUS",
     "source": "tbilisi",
     "firstDeparture": 420,
@@ -7950,12 +7950,12 @@
     "mode": "BUS",
     "source": "tbilisi",
     "firstDeparture": 420,
-    "lastDeparture": 1210,
+    "lastDeparture": 1200,
     "pattern": [
       {
         "start": 7,
         "end": 19,
-        "interval": 13
+        "interval": 8
       },
       {
         "start": 19,
