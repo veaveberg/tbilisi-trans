@@ -1,22 +1,22 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-29T02:03:05.685Z",
-  "baseDatasetVersion": "261229-0603",
-  "correctionsVersion": "261229-0603",
+  "generatedAt": "2026-12-30T02:03:12.601Z",
+  "baseDatasetVersion": "261230-0603",
+  "correctionsVersion": "261230-0603",
   "minAppVersion": "26.5.3",
   "files": {
     "tbilisi_stops_en.json": {
       "category": "base",
-      "sha256": "ec659d27298a03949cedfe9e510b621732a8f22cf1e34cf38fc591f694a7b9f9",
-      "size": 325129,
+      "sha256": "78458b65b7ea3c4313d051a315c41d6da0634f33649a99aaefdc2ad8d50e4daa",
+      "size": 325133,
       "url": "tbilisi_stops_en.json",
       "source": "tbilisi",
       "locale": "en"
     },
     "tbilisi_stops_ka.json": {
       "category": "base",
-      "sha256": "2dc7b21be1a47dc9dce6981a9dbee3e546e85e28d65788538680c8bbf03cd9cc",
-      "size": 419653,
+      "sha256": "432b62f4cef0842b4e24c8129dcff407b7d33607ae21b8b0427763ede77cd212",
+      "size": 419656,
       "url": "tbilisi_stops_ka.json",
       "source": "tbilisi",
       "locale": "ka"
@@ -31,24 +31,24 @@
     },
     "tbilisi_routes_ka.json": {
       "category": "base",
-      "sha256": "6461e1b99d644b0b01ea244b4193db5c07ab24be900c4fa02c87ce0aafa25814",
-      "size": 159406,
+      "sha256": "2fd2ba3fb0e91d16ec382ff3c9759eb6eb25508e8aa997d8748ba1206630e26e",
+      "size": 159405,
       "url": "tbilisi_routes_ka.json",
       "source": "tbilisi",
       "locale": "ka"
     },
     "tbilisi_routes_details_en.json": {
       "category": "base",
-      "sha256": "781ec9e9b29b512270daedc9501fc732727e99a69ec4b10133e5913b60356f46",
-      "size": 1966949,
+      "sha256": "974fff7c416bccabd1a0053d83ded2601088d038825005a30a5e0341ed9fc863",
+      "size": 1966969,
       "url": "tbilisi_routes_details_en.json",
       "source": "tbilisi",
       "locale": "en"
     },
     "tbilisi_routes_details_ka.json": {
       "category": "base",
-      "sha256": "26366d87dce5e9f0ad336ad07577d88e507d7716ff3eb5552ed5d6b2d7962367",
-      "size": 2416910,
+      "sha256": "6de5e7f3b656d8861d0e2ffe723b085a5ee796daf8f99eb49018240c1ca80413",
+      "size": 2416925,
       "url": "tbilisi_routes_details_ka.json",
       "source": "tbilisi",
       "locale": "ka"
@@ -62,8 +62,8 @@
     },
     "tbilisi_schedules.json": {
       "category": "base",
-      "sha256": "85143b5c7a9880f5bf34e183abc0989a8f84c8d6c76c2d06dfb4afe41160bd4c",
-      "size": 16869422,
+      "sha256": "222fe7c7926d6f52356dccb6b80bd73ea3832fe6b29518ec6bb309f0363141ac",
+      "size": 18178188,
       "url": "tbilisi_schedules.json",
       "source": "tbilisi"
     },
@@ -109,7 +109,7 @@
     },
     "rustavi_routes_details_ka.json": {
       "category": "base",
-      "sha256": "227551a13ad345a87b2d61e487097977de38f16a41f8652824b2b618224ca257",
+      "sha256": "c1623ff0e75ca704d2f79cd43c694ca718801d2afee1addc3e66f77358b85b96",
       "size": 166233,
       "url": "rustavi_routes_details_ka.json",
       "source": "rustavi",
@@ -124,8 +124,8 @@
     },
     "rustavi_schedules.json": {
       "category": "base",
-      "sha256": "9b4a896d6bdba1eb00f14731a62bfd40727351cf4cc7c9d98b50007252197b6b",
-      "size": 567673,
+      "sha256": "7397530b6643169c5dd82ad058db517cf3efce11fb40d1147ce32610da601bc2",
+      "size": 887023,
       "url": "rustavi_schedules.json",
       "source": "rustavi"
     },
@@ -248,7 +248,7 @@
     },
     "batumi_schedules.json": {
       "category": "base",
-      "sha256": "ec09ba7726acc0968242422fc26e740ef41811ef0935f0003975a7b4f9e3ddf4",
+      "sha256": "b797af017d43ee8299de59ea3e11e024206de697922160740ceeddd2bf5bde5b",
       "size": 685851,
       "url": "batumi_schedules.json",
       "source": "batumi"
@@ -273,8 +273,8 @@
     },
     "route_intervals.json": {
       "category": "base",
-      "sha256": "66c4bc325cb5b1dea25ff05fa39ea69a07b5ff747b4a9af60fa12ac125c55c5a",
-      "size": 191710,
+      "sha256": "f8631e053f348fa463827bb2bd06bdeeef83c9b08c7585709b4501e44d5cfdc6",
+      "size": 191950,
       "url": "route_intervals.json"
     },
     "long_segments.geojson": {

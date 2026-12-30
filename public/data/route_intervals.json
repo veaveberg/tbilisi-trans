@@ -6149,38 +6149,33 @@
     "longName": "M/S Akhmeteli Theatre - Paichadze St (Dighomi)",
     "mode": "BUS",
     "source": "tbilisi",
-    "firstDeparture": 410,
-    "lastDeparture": 1370,
+    "firstDeparture": 440,
+    "lastDeparture": 1367,
     "pattern": [
       {
-        "start": 6,
+        "start": 7,
+        "end": 12,
+        "interval": 18
+      },
+      {
+        "start": 12,
         "end": 13,
-        "interval": 15
+        "interval": 23
       },
       {
         "start": 13,
         "end": 14,
-        "interval": 20
+        "interval": 17
       },
       {
         "start": 14,
-        "end": 15,
-        "interval": 15
-      },
-      {
-        "start": 15,
-        "end": 16,
-        "interval": 20
-      },
-      {
-        "start": 16,
         "end": 22,
-        "interval": 15
+        "interval": 18
       },
       {
         "start": 22,
         "end": 23,
-        "interval": 23
+        "interval": 35
       }
     ]
   },
@@ -6394,23 +6389,43 @@
     "longName": "Mukhiani M/D-4b - Pirosmani Square",
     "mode": "BUS",
     "source": "tbilisi",
-    "firstDeparture": 405,
-    "lastDeparture": 1365,
+    "firstDeparture": 420,
+    "lastDeparture": 1360,
     "pattern": [
       {
-        "start": 6,
+        "start": 7,
         "end": 11,
-        "interval": 15
+        "interval": 20
       },
       {
         "start": 11,
+        "end": 12,
+        "interval": 27
+      },
+      {
+        "start": 12,
+        "end": 13,
+        "interval": 20
+      },
+      {
+        "start": 13,
+        "end": 14,
+        "interval": 30
+      },
+      {
+        "start": 14,
         "end": 21,
-        "interval": 16
+        "interval": 20
       },
       {
         "start": 21,
+        "end": 22,
+        "interval": 30
+      },
+      {
+        "start": 22,
         "end": 23,
-        "interval": 28
+        "interval": 40
       }
     ]
   },
@@ -8815,12 +8830,12 @@
     "mode": "BUS",
     "source": "rustavi",
     "firstDeparture": 401,
-    "lastDeparture": 1377,
+    "lastDeparture": 1361,
     "pattern": [
       {
         "start": 6,
         "end": 23,
-        "interval": 16
+        "interval": 30
       }
     ]
   },
@@ -8830,12 +8845,12 @@
     "mode": "BUS",
     "source": "rustavi",
     "firstDeparture": 392,
-    "lastDeparture": 1250,
+    "lastDeparture": 1262,
     "pattern": [
       {
         "start": 6,
         "end": 21,
-        "interval": 22
+        "interval": 30
       }
     ]
   },
@@ -8845,12 +8860,12 @@
     "mode": "BUS",
     "source": "rustavi",
     "firstDeparture": 395,
-    "lastDeparture": 1235,
+    "lastDeparture": 1227,
     "pattern": [
       {
         "start": 6,
-        "end": 21,
-        "interval": 24
+        "end": 20,
+        "interval": 32
       }
     ]
   },
@@ -8860,12 +8875,12 @@
     "mode": "BUS",
     "source": "rustavi",
     "firstDeparture": 382,
-    "lastDeparture": 1368,
+    "lastDeparture": 1342,
     "pattern": [
       {
         "start": 6,
-        "end": 23,
-        "interval": 17
+        "end": 22,
+        "interval": 30
       }
     ]
   },
@@ -8874,13 +8889,13 @@
     "longName": "Megobroba-Todria-Shartava-Aghmashenebeli-Rustaveli-Gareji",
     "mode": "BUS",
     "source": "rustavi",
-    "firstDeparture": 392,
-    "lastDeparture": 1372,
+    "firstDeparture": 391,
+    "lastDeparture": 1363,
     "pattern": [
       {
         "start": 6,
         "end": 23,
-        "interval": 20
+        "interval": 27
       }
     ]
   },
@@ -8890,12 +8905,12 @@
     "mode": "BUS",
     "source": "rustavi",
     "firstDeparture": 375,
-    "lastDeparture": 1395,
+    "lastDeparture": 1374,
     "pattern": [
       {
         "start": 6,
         "end": 23,
-        "interval": 20
+        "interval": 27
       }
     ]
   },
@@ -8905,12 +8920,12 @@
     "mode": "BUS",
     "source": "rustavi",
     "firstDeparture": 405,
-    "lastDeparture": 1205,
+    "lastDeparture": 1197,
     "pattern": [
       {
         "start": 6,
         "end": 20,
-        "interval": 25
+        "interval": 33
       }
     ]
   },
@@ -8950,12 +8965,12 @@
     "mode": "BUS",
     "source": "rustavi",
     "firstDeparture": 420,
-    "lastDeparture": 1400,
+    "lastDeparture": 1404,
     "pattern": [
       {
         "start": 7,
         "end": 0,
-        "interval": 14
+        "interval": 24
       }
     ]
   },
@@ -8965,12 +8980,12 @@
     "mode": "BUS",
     "source": "rustavi",
     "firstDeparture": 511,
-    "lastDeparture": 1323,
+    "lastDeparture": 1317,
     "pattern": [
       {
         "start": 8,
         "end": 22,
-        "interval": 14
+        "interval": 26
       }
     ]
   },
@@ -8979,13 +8994,13 @@
     "longName": "რუსთავი-თბილისი(უნივერსიტეტის მაღლივი კორპუსი)",
     "mode": "BUS",
     "source": "rustavi",
-    "firstDeparture": 506,
-    "lastDeparture": 1289,
+    "firstDeparture": 519,
+    "lastDeparture": 1294,
     "pattern": [
       {
         "start": 8,
         "end": 22,
-        "interval": 9
+        "interval": 25
       }
     ]
   },
@@ -8994,13 +9009,13 @@
     "longName": "რუსთავი-თბილისი(რკ.სადგური)",
     "mode": "BUS",
     "source": "rustavi",
-    "firstDeparture": 509,
-    "lastDeparture": 23,
+    "firstDeparture": 510,
+    "lastDeparture": 6,
     "pattern": [
       {
         "start": 8,
-        "end": 1,
-        "interval": 18
+        "end": 0,
+        "interval": 26
       }
     ]
   },
